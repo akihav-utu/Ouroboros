@@ -148,7 +148,7 @@ test_that("interaction_energies runs a counterpoise-corrected scan", {
   raw <- interaction_energies(site, residues = 27, xc = "hf", basis = "sto-3g",
                               dispersion = "none", counterpoise = FALSE, verbose = FALSE)
   expect_lt(raw$e_int, ie$e_int)                 # BSSE makes it too attractive
-  expect_error(interaction_energies(site, residues = "XYZ1:A"), "none of")
+  expect_error(interaction_energies(site, residues = "XYZ1:A", dispersion = "none"), "none of")
   skip_if_no_module("dftd4")
   d4 <- interaction_energies(site, residues = 27, xc = "hf", basis = "sto-3g", verbose = FALSE)
   expect_lt(d4$e_disp, 0)
