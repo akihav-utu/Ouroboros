@@ -1,0 +1,2279 @@
+---
+title: "Electron correlation beyond Hartree-Fock: MP2, CI and coupled cluster"
+subtitle: "Helium, H2, water, the helium dimer, LiH and formaldehyde with RPySCF; interactive views with Ouroboros, NGLVieweR and plotly"
+format:
+  html:
+    toc: false
+    number-sections: true
+    code-overflow: wrap
+    embed-resources: true
+    fig-width: 7
+    fig-height: 3.94
+    include-in-header:
+      - file: _page_tools.html
+      - text: |
+          <style>
+          div.sourceCode { font-size: 0.86em; background: #f3f6fa;
+                           border-left: 3px solid #2166ac; padding: 0.4em 0.8em; }
+          .cell-output pre { background: #fffaf0; border-left: 3px solid #e6ab02;
+                             padding: 0.4em 0.8em; font-size: 0.86em; }
+          .cell-output-display { margin-bottom: 1.5em; }
+          .cell-output-display .html-widget { max-width: 672px; }
+          /* Tables in the style of scientific journals (booktabs): a thick
+             rule above the header, a thin rule below it, a thick rule at
+             the end; no vertical lines, row borders or striping. */
+          main table, main table.table {
+            width: auto; margin: 0.4em 0 1.2em 0; border-collapse: collapse;
+            border-top: 2px solid #222; border-bottom: 2px solid #222;
+            font-size: 0.88em; font-variant-numeric: tabular-nums lining-nums;
+            --bs-table-striped-bg: transparent; --bs-table-accent-bg: transparent;
+            --bs-table-bg: transparent; }
+          main table > :not(caption) > * > * {
+            border: none !important; box-shadow: none !important;
+            background: transparent !important; padding: 0.22em 0.9em; }
+          main table > :not(:first-child) { border-top: none !important; }
+          main table thead th, main table thead td {
+            border-bottom: 1px solid #222 !important; font-weight: 600;
+            vertical-align: bottom; }
+          main table caption, .quarto-float-caption.quarto-float-tbl {
+            text-align: left; }
+          </style>
+crossref:
+  chapters: true
+language:
+  crossref-ch-prefix: Section
+execute:
+  echo: true
+  warning: false
+  message: false
+vignette: >
+  %\VignetteIndexEntry{Electron correlation beyond Hartree-Fock: MP2, CI and coupled cluster}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r}
+#| label: vignette-mode
+#| include: false
+source("_vignette_mode.R")   # full page or text and code only; see that file
+```
+
+```{r}
+#| label: vignette-note
+#| echo: false
+#| results: asis
+vignette_note()
+```
+
+<!--
+Render from this folder with `quarto render post_hartree_fock.qmd`, or with
+the Render button in RStudio. Needs Ouroboros, RPySCF (with a Python that
+has PySCF; set RETICULATE_PYTHON if it is not found), knitr, rmarkdown and
+plotly. Companion of hartree_fock.qmd.
+The long scans (chunks with cache: true) are cached by knitr in
+post_hartree_fock_cache/; they are recomputed only when their code, or the
+code of the functions they call (cache.extra), changes. Delete that folder to
+recompute everything (the first render takes about 4-5 minutes).
+In the package, this page is a vignette that shows only the text and the
+code (see _vignette_mode.R); the full page is rendered when RPySCF is
+available and OUROBOROS_FULL_VIGNETTES=true is set, or when pkgdown builds
+the website.
+-->
+
+Hartree-Fock (HF) treats each electron in the average field of the others
+(see the companion page of simple HF examples). The energy it misses is the
+**correlation energy**: electrons avoid each other more than an average
+field allows. This page shows the methods that recover it, from
+perturbation theory to coupled cluster and full configuration interaction,
+again with small molecules so that each calculation takes seconds.
+
+1. [Helium atom and LiF](#sec-he-lif): HF, MP2, CISD, CCSD and FCI. Why do
+   CISD, CCSD and FCI agree for helium but not for LiF?
+2. [H~2~ dissociation](#sec-h2-dissociation): RHF, UHF, MP2, CCSD and FCI
+   from short distances to separated atoms. Why RMP2 breaks down while
+   CCSD stays exact.
+3. [Water: accuracy of the total energy against computational cost](#sec-water-cost):
+   HF, MP2, CISD, CCSD,
+   CCSD(T) and FCI from STO-3G to cc-pVQZ; energies, correlation energies
+   and timings, and the complete-basis-set limit.
+4. [Helium dimer: London dispersion](#sec-he2-dispersion): a bond that HF
+   cannot describe at all; interaction energy curves and the counterpoise
+   correction for the basis-set superposition error.
+5. [Ionisation energies](#sec-ionisation): Koopmans' theorem, ΔSCF, ΔMP2,
+   ΔCCSD(T) and EOM-IP-CCSD for Ne, H~2~O and NH~3~; orbital relaxation
+   and electron correlation, and why Koopmans works as well as it does.
+6. [Natural orbitals and multireference character](#sec-lih-natural-orbitals):
+   LiH from the ionic bond to neutral atoms with HF, CASSCF and FCI; when
+   one determinant is no longer enough.
+7. [Excited states of formaldehyde](#sec-formaldehyde): CIS, TDHF and
+   EOM-CCSD; the dark n→π\* state, bright π→π\* and Rydberg states, the
+   effect of diffuse functions, and the TDHF triplet problem.
+
+The 3D views are NGLVieweR widgets: drag to rotate, scroll to zoom, right
+drag to rotate in the screen plane, and press `r` (after a click on the
+viewer) to reset the view. The graphs are plotly: hover for values, drag to
+zoom, double-click to reset. R code is shown in blue-edged blocks, its
+printed output in yellow-edged blocks, and the narrative as plain text.
+
+Units: energies are in Hartree (Eh, the atomic unit that PySCF returns;
+1 Eh = 1000 mEh = 27.2114 eV = 627.51 kcal/mol), with eV given in
+parentheses only where a value is compared with an experimental number
+quoted in eV. Distances are in Ångström (Å).
+
+```{r}
+#| label: setup
+library(RPySCF)      # PySCF from R
+library(Ouroboros)   # viewers and helpers
+library(plotly)
+
+lib <- pyscf_import("lib")
+fci   <- pyscf_import("fci")
+ao2mo <- pyscf_import("ao2mo")
+
+options(Ouroboros.interactive = TRUE)
+
+# Water near its experimental geometry (Å), as on the HF page
+water <- "O 0 0 0.1173; H 0 0.7572 -0.4692; H 0 -0.7572 -0.4692"
+
+# Colours used for the methods on this page
+method_cols <- c(HF = "#7f7f7f", MP2 = "#e6ab02", CISD = "#d95f02",
+                 CCSD = "#1b9e77", "CCSD(T)" = "#7570b3", FCI = "#2166ac")
+```
+
+# Helium atom and LiF: when are CISD, CCSD and FCI the same? {#sec-he-lif}
+
+## Correlation energy and the methods
+
+Within a given basis set the best possible wavefunction is the **full
+configuration interaction** (FCI) wavefunction: a linear combination of
+*all* Slater determinants that can be made by distributing the electrons
+over the orbitals. Starting from the HF determinant $\Phi_0$, the other
+determinants are classified by how many electrons are moved from occupied
+orbitals ($i, j, k, \dots$) to virtual orbitals ($a, b, c, \dots$):
+
+$$
+\Psi_\text{FCI} = c_0 \Phi_0
+ + \sum_{ia} c_i^a \Phi_i^a
+ + \sum_{ijab} c_{ij}^{ab} \Phi_{ij}^{ab}
+ + \sum_{ijkabc} c_{ijk}^{abc} \Phi_{ijk}^{abc} + \dots
+$$
+
+with singles, doubles, triples, quadruples and so on up to as many
+excitations as there are electrons. The correlation energy *in this basis*
+is $E_\text{corr} = E_\text{FCI} - E_\text{HF}$. FCI grows factorially with
+the size of the system, so practical methods approximate it:
+
+- **MP2** (second-order Møller-Plesset perturbation theory) treats the
+  difference between the true Hamiltonian and the Fock operator as a
+  perturbation. For a closed shell in spatial orbitals,
+  $$
+  E^{(2)} = \sum_{ij}^\text{occ}\sum_{ab}^\text{vir}
+    \frac{(ia|jb)\,\left[2(ia|jb) - (ib|ja)\right]}
+         {\varepsilon_i + \varepsilon_j - \varepsilon_a - \varepsilon_b},
+  $$
+  where $(ia|jb)$ are two-electron integrals over molecular orbitals and
+  $\varepsilon$ the HF orbital energies. It is not variational: the energy
+  can lie below FCI.
+- **CISD** (configuration interaction with singles and doubles) keeps only
+  the first three terms of the expansion above and finds the coefficients
+  variationally (lowest energy).
+- **CCSD** (coupled cluster with singles and doubles) writes the
+  wavefunction as an exponential, $\Psi_\text{CCSD} = e^{T_1 + T_2}\Phi_0$,
+  where $T_1$ and $T_2$ create single and double excitations with
+  amplitudes $t_i^a$ and $t_{ij}^{ab}$. Expanding the exponential,
+  $$
+  e^{T}\Phi_0 = \left(1 + T_1 + T_2 + \tfrac{1}{2}T_1^2 + T_1 T_2
+                 + \tfrac{1}{2}T_2^2 + \dots\right)\Phi_0 ,
+  $$
+  shows that CCSD also contains triple and quadruple excitations, but only
+  as *products* of lower ones: $\tfrac{1}{2}T_2^2$ describes two
+  independent pair excitations happening at the same time.
+- **CCSD(T)** adds the effect of connected triple excitations by
+  perturbation theory; it is the usual "gold standard" for molecules near
+  their equilibrium geometry.
+
+`run_methods()` below runs them all from one converged HF result. `frozen`
+keeps the given number of lowest orbitals doubly occupied in every
+correlated method (the *frozen-core* approximation: core electrons are
+hardly affected by bonding, and most basis sets cannot describe their
+correlation anyway).
+
+```{r}
+#| label: run-methods
+run_methods <- function(mf, frozen = NULL, triples = TRUE, fci = TRUE) {
+  frz <- if (is.null(frozen)) NULL else as.integer(frozen)
+  e <- c(HF = mf$e_tot)
+  mymp <- mp_MP2(mf, frozen = frz);  mymp$kernel();  e["MP2"]  <- mymp$e_tot
+  myci <- ci_CISD(mf, frozen = frz); myci$kernel(); e["CISD"] <- myci$e_tot
+  mycc <- cc_CCSD(mf, frozen = frz); mycc$kernel(); e["CCSD"] <- mycc$e_tot
+  if (triples) e["CCSD(T)"] <- mycc$e_tot + mycc$ccsd_t()
+  if (fci) {
+    # FCI in the space of the non-frozen orbitals: a CASCI over all of them
+    nfrz  <- if (is.null(frz)) 0L else frz
+    norb  <- as.integer(mf$mol$nao - nfrz)
+    nelec <- as.integer(mf$mol$nelectron - 2 * nfrz)
+    mycas <- mcscf_CASCI(mf, norb, nelec)
+    mycas$verbose <- 0L
+    mycas$kernel()
+    e["FCI"] <- mycas$e_tot
+    attr(e, "casci") <- mycas
+  }
+  attr(e, "ccsd") <- mycc
+  e
+}
+
+# Table of total energies, correlation energies and the error against FCI
+method_table <- function(e) {
+  e <- c(e)                                  # drop the attached method objects
+  e_corr_fci <- e[["FCI"]] - e[["HF"]]
+  data.frame(method       = names(e),
+             energy_Eh    = unname(e),
+             E_corr_Eh    = unname(e - e[["HF"]]),
+             error_mEh    = unname(1000 * (e - e[["FCI"]])),
+             recovered_pc = unname(100 * (e - e[["HF"]]) / e_corr_fci))
+}
+```
+
+## Helium: two electrons
+
+The helium atom in the cc-pVTZ basis (14 basis functions):
+
+```{r}
+#| label: tbl-he-methods
+#| tbl-cap: "Helium atom, cc-pVTZ: total energy, correlation energy, error against FCI and share of the correlation energy recovered by each method."
+mol_he <- gto_M(atom = "He 0 0 0", basis = "cc-pvtz", verbose = 0)
+mf_he  <- scf_RHF(mol_he)
+invisible(mf_he$kernel())
+e_he <- run_methods(mf_he)
+knitr::kable(method_table(e_he), digits = c(0, 7, 7, 4, 2), format.args = list(digits = 12))
+```
+
+CISD, CCSD, CCSD(T) and FCI give the same energy, and MP2 recovers
+`r round(100 * (e_he[["MP2"]] - e_he[["HF"]]) / (e_he[["FCI"]] - e_he[["HF"]]), 1)` %
+of the correlation energy. The reason is the number of electrons.
+With only two electrons, no determinant can have more than two electrons
+excited, so the FCI expansion *ends* with the doubles: CISD is already
+FCI. In CCSD the products $\tfrac{1}{2}T_2^2$, $T_1 T_2$, ... would need
+three or four electrons to excite and vanish, so CCSD is also FCI, and the
+triples correction (T) is exactly zero.
+
+The remaining error is the basis set, not the method: the exact
+non-relativistic energy of helium is -2.903724 Eh (literature value),
+`r round(1000 * (e_he[["FCI"]] + 2.903724), 2)` mEh below FCI/cc-pVTZ.
+
+### MP2 by hand
+
+The MP2 formula above needs only the HF orbital energies and the
+integrals $(ia|jb)$ over occupied and virtual orbitals. PySCF's `ao2mo`
+transforms the atomic-orbital integrals into this block; the formula is
+then one line of R. `mp2_by_hand()` is written for any closed-shell
+molecule, with an optional frozen core:
+
+```{r}
+#| label: mp2-by-hand
+mp2_by_hand <- function(mf, frozen = 0) {
+  occ <- which(mf$mo_occ > 0)
+  occ <- occ[occ > frozen]                     # skip frozen core orbitals
+  vir <- which(mf$mo_occ == 0)
+  C   <- mf$mo_coeff
+  eps <- mf$mo_energy
+  no <- length(occ); nv <- length(vir)
+  # (ia|jb) as an (no*nv) x (no*nv) matrix; rows are i*nv + a in PySCF order,
+  # which is g[a, i, b, j] for an R array (first index fastest)
+  ovov <- ao2mo$general(mf$mol, list(C[, occ, drop = FALSE], C[, vir], C[, occ, drop = FALSE], C[, vir]),
+                        compact = FALSE)
+  g  <- array(ovov, c(nv, no, nv, no))         # g[a, i, b, j] = (ia|jb)
+  gx <- aperm(g, c(3, 2, 1, 4))                # gx[a, i, b, j] = (ib|ja)
+  d  <- outer(outer(outer(-eps[vir], eps[occ], "+"), -eps[vir], "+"), eps[occ], "+")
+  sum(g * (2 * g - gx) / d)                    # d[a, i, b, j] = e_i + e_j - e_a - e_b
+}
+c(by_hand = mp2_by_hand(mf_he), PySCF = e_he[["MP2"]] - e_he[["HF"]])
+```
+
+## LiF: twelve electrons
+
+Lithium fluoride at its experimental bond length (1.5639 Å) in the
+6-31G basis (18 functions). With Li 1s and F 1s frozen, 8 electrons are
+correlated in 16 orbitals. Even this small problem has millions of
+determinants (each spin: choose which 4 of the 16 orbitals hold the 4
+electrons), against a few thousand with at most double excitations:
+
+```{r}
+#| label: lif-size
+n_orb <- 16; n_alpha <- 4
+c(FCI_determinants = choose(n_orb, n_alpha)^2,
+  of_them_singles_and_doubles = 1 + 2 * n_alpha * (n_orb - n_alpha) +           # S
+    2 * choose(n_alpha, 2) * choose(n_orb - n_alpha, 2) +                       # D (same spin)
+    (n_alpha * (n_orb - n_alpha))^2)                                            # D (one of each)
+```
+
+```{r}
+#| label: lif
+mol_lif <- gto_M(atom = "Li 0 0 0; F 0 0 1.5639", basis = "6-31g",
+                 symmetry = TRUE, verbose = 0)
+mf_lif <- scf_RHF(mol_lif)
+invisible(mf_lif$kernel())
+t_lif <- system.time(e_lif <- run_methods(mf_lif, frozen = 2))[["elapsed"]]
+c(MP2_by_hand = mp2_by_hand(mf_lif, frozen = 2), PySCF = e_lif[["MP2"]] - e_lif[["HF"]])
+c(seconds_all_methods_with_FCI = t_lif)
+```
+
+```{r}
+#| label: tbl-lif-methods
+#| tbl-cap: "LiF, 6-31G, Li 1s and F 1s frozen: total energy, correlation energy, error against FCI and share of the correlation energy recovered by each method."
+knitr::kable(method_table(e_lif), digits = c(0, 7, 7, 3, 2), format.args = list(digits = 12))
+```
+
+Now the methods differ (@tbl-lif-methods, compared with @tbl-he-methods in
+@fig-recovered). CISD misses
+`r sprintf('%.1f', 100 - method_table(e_lif)$recovered_pc[3])` % of the correlation
+energy, CCSD `r sprintf('%.1f', 100 - method_table(e_lif)$recovered_pc[4])` %, and
+CCSD(T) comes within `r sprintf('%.2f', method_table(e_lif)$error_mEh[5])` mEh of
+FCI. MP2 is
+close to FCI here, but this is partly luck in a small basis: MP2 is not
+variational and its error has no fixed sign.
+
+```{r}
+#| label: fig-recovered
+#| fig-cap: "Share of the correlation energy (FCI − HF in the same basis) recovered by each method, for the helium atom (cc-pVTZ) and LiF (6-31G, frozen core)."
+rec <- rbind(cbind(system = "He (cc-pVTZ)", method_table(e_he)),
+             cbind(system = "LiF (6-31G, frozen core)", method_table(e_lif)))
+rec <- rec[rec$method != "HF", ]
+rec$method <- factor(rec$method, levels = names(method_cols)[-1])
+plot_ly(rec, x = ~method, y = ~recovered_pc, color = ~system,
+        colors = c("#67a9cf", "#2166ac"), type = "bar",
+        text = ~sprintf("%s<br>%.2f %%<br>error %.3f mEh", system, recovered_pc, error_mEh),
+        hoverinfo = "text", textposition = "none") |>
+  layout(yaxis = list(title = "correlation energy recovered (%)",
+                      range = c(5 * floor(min(rec$recovered_pc) / 5) - 2, 102)),
+         xaxis = list(title = ""), barmode = "group",
+         legend = list(orientation = "h", y = 1.12))
+```
+
+## Why: the FCI wavefunction by excitation level
+
+The FCI vector itself shows what is missing. For each determinant, count
+how many electrons it has outside the HF occupied orbitals, and add up the
+squared coefficients (the weights) per excitation level. In PySCF the FCI
+vector is a matrix with one row per alpha string and one column per beta
+string; `gen_occslst()` lists which orbitals each string occupies
+(@tbl-lif-weights, @fig-lif-weights):
+
+```{r}
+#| label: tbl-lif-weights
+#| tbl-cap: "LiF FCI wavefunction (6-31G, frozen core): sum of the squared coefficients of the determinants with a given number of excited electrons."
+cas    <- attr(e_lif, "casci")
+civec  <- cas$ci                                  # 1820 x 1820 matrix
+strs   <- fci$cistring$gen_occslst(0:15, 4L)      # occupied orbitals per string (0-based)
+level1 <- rowSums(strs >= 4)                      # electrons outside the 4 HF orbitals
+level  <- outer(level1, level1, "+")              # alpha + beta excitation level
+w <- tapply(c(civec^2), c(level), sum)
+weights <- data.frame(excitation = c("0 (HF)", "1 singles", "2 doubles", "3 triples",
+                                     "4 quadruples", "5", "6", "7", "8")[as.integer(names(w)) + 1],
+                      weight = as.numeric(w))
+knitr::kable(weights, digits = 7)
+```
+
+```{r}
+#| label: fig-lif-weights
+#| fig-cap: "LiF FCI wavefunction: weight of the determinants with a given number of excited electrons (log scale)."
+wpl <- weights[weights$weight > 1e-12, ]
+wpl$excitation <- factor(wpl$excitation, levels = wpl$excitation)
+wpl$in_cisd <- ifelse(seq_len(nrow(wpl)) <= 3, "in CISD", "missing from CISD")
+plot_ly(wpl, x = ~excitation, y = ~weight, color = ~in_cisd,
+        colors = c("#2166ac", "#d95f02"), type = "bar",
+        text = ~sprintf("%s: %.2e", excitation, weight), hoverinfo = "text",
+        textposition = "none") |>
+  layout(yaxis = list(type = "log", title = "sum of c^2", exponentformat = "e"),
+         xaxis = list(title = "excitation level"),
+         legend = list(orientation = "h", y = 1.12))
+```
+
+The HF determinant carries `r round(100 * weights$weight[1], 1)` % of the
+wavefunction and the doubles most of the rest. The important point is the next level: the **quadruples
+weigh more than the triples**. Quadruple excitations are mostly two
+independent pair excitations at once: two different electron pairs, each
+moving into virtual orbitals of its own.
+CISD has no such determinants. CCSD contains them through
+$\tfrac{1}{2}T_2^2$ without any extra parameters, and (T) then adds the
+connected triples. This is why the CCSD error is much smaller than the
+CISD error, and why CCSD(T) is close to FCI.
+
+The largest double-excitation amplitude of CCSD shows which pair
+excitation dominates. In LiF it moves an electron pair out of a fluorine
+2p lone pair of π symmetry (E1x/E1y are the two π components in PySCF's
+labels) into a π virtual orbital, also on fluorine: the F⁻-like lone pairs
+correlate by spreading radially into the outer split-valence functions. Amplitude indices count only the non-frozen
+orbitals, so 2 is added to get the molecular orbital number
+(@tbl-lif-t2, @fig-lif-view):
+
+```{r}
+#| label: tbl-lif-t2
+#| tbl-cap: "LiF: the two orbitals of the largest CCSD double-excitation amplitude t~2~, with their symmetry labels and HF orbital energies."
+mycc <- attr(e_lif, "ccsd")
+t2   <- mycc$t2                         # t2[i, j, a, b], non-frozen occupied x virtual
+top  <- which(abs(t2) == max(abs(t2)), arr.ind = TRUE)[1, ]
+nocc <- 6                               # doubly occupied orbitals of LiF (2 frozen + 4)
+orb_i <- top[[1]] + 2; orb_a <- top[[3]] + nocc
+labels <- unlist(pyscf_import("symm")$label_orb_symm(mol_lif, mol_lif$irrep_name,
+                                                     mol_lif$symm_orb, mf_lif$mo_coeff))
+knitr::kable(data.frame(role = c("from (occupied)", "to (virtual)"),
+                        orbital = c(orb_i, orb_a), label = labels[c(orb_i, orb_a)],
+                        energy = mf_lif$mo_energy[c(orb_i, orb_a)],
+                        t2 = c(t2[top[1], top[2], top[3], top[4]], NA)),
+             digits = c(0, 0, 0, 4, 5),
+             col.names = c("role", "orbital", "symmetry", "energy (Eh)", "t~2~"))
+```
+
+```{r}
+#| label: fig-lif-view
+#| fig-cap: "LiF (Li left, F right): the occupied and the virtual orbital of the largest CCSD pair amplitude (@tbl-lif-t2), isovalue 0.05. Use the buttons to switch."
+NGLVieweR_mole(mf_lif) |>
+  addOrbital(mf_lif, orb_i, isolevel = 0.05, nx = 50, ny = 50, nz = 50, name = "occupied") |>
+  addOrbital(mf_lif, orb_a, isolevel = 0.05, nx = 50, ny = 50, nz = 50, name = "virtual",
+             color = c("#1b9e77", "#d95f02")) |>
+  addVisibilityToggle("occupied", names = "occupied") |>
+  addVisibilityToggle("virtual", names = "virtual", visible = FALSE)
+```
+
+## Size consistency: two helium atoms far apart
+
+The missing quadruples have a direct, measurable consequence. Two helium
+atoms 50 Å apart do not interact, so any sound method should give exactly
+twice the energy of one atom. The exact wavefunction of the pair contains
+the product "pair excitation on atom A *and* pair excitation on atom B",
+which is a quadruple excitation (@tbl-he2-size):
+
+```{r}
+#| label: tbl-he2-size
+#| tbl-cap: "Two helium atoms 50 Å apart (cc-pVTZ): energy of the pair, twice the energy of one atom, and the difference."
+mol_he2 <- gto_M(atom = "He 0 0 0; He 0 0 50", basis = "cc-pvtz", verbose = 0)
+mf_he2  <- scf_RHF(mol_he2)
+invisible(mf_he2$kernel())
+e_he2 <- run_methods(mf_he2, triples = FALSE)
+size <- data.frame(method = names(e_he2),
+                   He2_Eh = unname(c(e_he2)),
+                   twice_He_Eh = unname(2 * c(e_he)[names(e_he2)]))
+size$difference_mEh <- 1000 * (size$He2_Eh - size$twice_He_Eh)
+knitr::kable(size, digits = c(0, 7, 7, 4), format.args = list(digits = 12))
+```
+
+HF, MP2, CCSD and FCI are **size consistent**: the energy of
+non-interacting parts adds up. CISD is not: the pair comes out
+`r round(1000 * (e_he2[["CISD"]] - 2 * e_he[["CISD"]]), 3)` mEh too high,
+because CISD cannot correlate both atoms at the same time. The error grows
+with the number of fragments, which is the main reason why coupled
+cluster replaced CI as the standard correlated method.
+
+**Summary of the example.** For the two-electron helium atom, CISD, CCSD
+and CCSD(T) all give the FCI energy,
+`r sprintf("%.7f", e_he[["FCI"]])` Eh in cc-pVTZ, because no determinant
+can have more than two excited electrons; MP2 recovers
+`r sprintf("%.1f", method_table(e_he)$recovered_pc[2])` % of the correlation
+energy (@tbl-he-methods). In LiF, with eight correlated electrons, the
+methods separate: CISD recovers
+`r sprintf("%.2f", method_table(e_lif)$recovered_pc[3])` %, CCSD
+`r sprintf("%.2f", method_table(e_lif)$recovered_pc[4])` % and CCSD(T)
+`r sprintf("%.2f", method_table(e_lif)$recovered_pc[5])` %
+(@tbl-lif-methods, @fig-recovered). The FCI wavefunction shows why: the
+quadruple excitations weigh more than the triples (@tbl-lif-weights,
+@fig-lif-weights), and CCSD contains them as products of pair
+excitations, while CISD has none. The same products make CCSD size
+consistent, whereas CISD puts two distant helium atoms
+`r sprintf("%.3f", 1000 * (e_he2[["CISD"]] - 2 * e_he[["CISD"]]))` mEh above
+twice the atom (@tbl-he2-size).
+
+# H~2~ dissociation: RHF, UHF, MP2, CCSD and FCI {#sec-h2-dissociation}
+
+## Why the bond is hard to break
+
+In RHF both electrons of H~2~ occupy the bonding orbital
+$\sigma_g \propto 1s_A + 1s_B$. Multiplying out the doubly occupied
+orbital shows what this wavefunction contains:
+
+$$
+\sigma_g(1)\,\sigma_g(2) \propto
+\underbrace{1s_A(1)1s_B(2) + 1s_B(1)1s_A(2)}_\text{covalent: H + H}
+\; + \;
+\underbrace{1s_A(1)1s_A(2) + 1s_B(1)1s_B(2)}_\text{ionic: H$^+$ + H$^-$} .
+$$
+
+The covalent and ionic parts always have equal weight. Near the
+equilibrium distance this is a reasonable compromise, but at large
+distance the ionic part describes H^+^ + H^-^, which lies far above two
+neutral atoms, so RHF dissociates to far too high an energy
+([Section 7 of the HF page](hartree_fock.html#sec-uhf) shows this, and the
+UHF solution).
+
+The exact (FCI) wavefunction fixes this by mixing in the doubly excited
+determinant $\sigma_u^2$, with $\sigma_u \propto 1s_A - 1s_B$:
+
+$$
+\Psi_\text{FCI} = c_0\,\sigma_g^2 + c_d\,\sigma_u^2 + \dots
+$$
+
+The ionic parts of $\sigma_g^2$ and $\sigma_u^2$ have the same sign, the
+covalent parts opposite signs, so with $c_d \to -c_0$ the ionic part
+cancels and only H + H remains. How the correlated methods handle this:
+
+- **RMP2** starts from RHF. Its largest term is the
+  $\sigma_g^2 \to \sigma_u^2$ pair excitation,
+  $$
+  E^{(2)} \approx \frac{(gu|gu)^2}{2(\varepsilon_g - \varepsilon_u)} ,
+  $$
+  and as the atoms separate the two orbital energies approach each other
+  while the exchange integral $(gu|gu)$ stays finite. The denominator goes
+  to zero and the MP2 energy diverges.
+- **UMP2** starts from the broken-symmetry UHF determinant (spin up on one
+  atom, spin down on the other), which already dissociates correctly. Its
+  orbital gap does not close, but the reference is spin contaminated in
+  the intermediate region.
+- **CCSD** is exact for any two-electron system (Section [-@sec-he-lif]), at every
+  distance. In intermediate normalisation the CCSD wavefunction
+  $e^{T_1+T_2}\Phi_0$ has the coefficients
+  $c_{ij}^{ab}/c_0 = t_{ij}^{ab} + t_i^a t_j^b$ (plus the exchange term),
+  and for two electrons these are all the coefficients there are.
+
+## The potential energy curves
+
+The 6-31G basis gives each H atom two s functions (four in the molecule).
+`h2_point()` runs all methods at one distance. The broken-symmetry UHF
+guess is the one used on the HF page: alpha in
+$(\sigma_g + \sigma_u)/\sqrt2$ (on atom A), beta in
+$(\sigma_g - \sigma_u)/\sqrt2$ (on atom B). Tight convergence thresholds
+make the CCSD-FCI comparison meaningful at the nEh level:
+
+```{r}
+#| label: h2-point
+basis_h2 <- "6-31g"
+mol_H <- gto_M(atom = "H 0 0 0", basis = basis_h2, spin = 1L, verbose = 0)
+E_H   <- scf_UHF(mol_H)$kernel()          # one electron: HF is exact in this basis
+
+h2_point <- function(R) {
+  mol <- gto_M(atom = sprintf("H 0 0 0; H 0 0 %.4f", R), basis = basis_h2, verbose = 0)
+  rhf <- scf_RHF(mol); rhf$conv_tol <- 1e-12; rhf$kernel()
+  C <- rhf$mo_coeff; n <- nrow(C)
+  a <- (C[, 1] + C[, 2]) / sqrt(2)        # alpha guess, localised on one atom
+  b <- (C[, 1] - C[, 2]) / sqrt(2)        # beta guess, on the other atom
+  uhf <- scf_UHF(mol); uhf$conv_tol <- 1e-12
+  uhf$kernel(dm0 = aperm(array(c(tcrossprod(a), tcrossprod(b)), c(n, n, 2)), c(3, 1, 2)))
+  rmp2 <- mp_MP2(rhf); rmp2$kernel()      # MP2 on RHF
+  ump2 <- mp_MP2(uhf); ump2$kernel()      # MP2 on UHF (PySCF picks UMP2)
+  ccsd <- cc_CCSD(rhf)
+  ccsd$conv_tol <- 1e-12; ccsd$conv_tol_normt <- 1e-10
+  ccsd$kernel()
+  res <- fci_FCI(rhf)$kernel()            # list(energy, CI vector)
+  civec <- res[[2]]                       # rows: alpha strings, columns: beta strings
+  data.frame(R = R, RHF = rhf$e_tot, UHF = uhf$e_tot, RMP2 = rmp2$e_tot,
+             UMP2 = ump2$e_tot, CCSD = ccsd$e_tot, FCI = res[[1]],
+             S2_UHF  = uhf$spin_square()[[1]],
+             gap     = rhf$mo_energy[2] - rhf$mo_energy[1],
+             RMP2_corr = rmp2$e_corr,
+             t2_gu   = ccsd$t2[1, 1, 1, 1],           # sigma_g^2 -> sigma_u^2
+             cd_c0   = civec[2, 2] / civec[1, 1],
+             t2_gg   = ccsd$t2[1, 1, 2, 2],           # sigma_g^2 -> sigma_g'^2
+             t1_gg   = ccsd$t1[1, 2],
+             cgg_c0  = civec[3, 3] / civec[1, 1],
+             c0_sq   = civec[1, 1]^2, cd_sq = civec[2, 2]^2)
+}
+```
+
+```{r}
+#| label: h2-scan
+#| cache: true
+#| cache.extra: !expr if (full_vignette) deparse(h2_point)
+t_scan <- system.time(
+  scan2 <- do.call(rbind, lapply(round(seq(0.4, 5.0, by = 0.05), 2), h2_point))
+)[["elapsed"]]
+c(points = nrow(scan2), seconds = t_scan, two_H_atoms_Eh = 2 * E_H)
+```
+
+```{r}
+#| label: fig-h2-curves
+#| fig-height: 5.5
+#| fig-cap: "H₂, 6-31G. Top: potential energy curves from RHF, UHF, RMP2, UMP2, CCSD and FCI, with the energy of two separate H atoms (dotted). Bottom: error against FCI."
+meth2 <- c("RHF", "UHF", "RMP2", "UMP2", "CCSD", "FCI")
+cols2 <- c(RHF = "#7f7f7f", UHF = "#b2abd2", RMP2 = "#e6ab02", UMP2 = "#a6761d",
+           CCSD = "#1b9e77", FCI = "#2166ac")
+plot_scan(scan2, methods = meth2, reference = "FCI", limits = c("2 E(H)" = 2 * E_H),
+          range = c(-1.18, -0.70), difference_range = c(-40, 250), colors = cols2,
+          linetypes = c(RHF = "solid", UHF = "solid", RMP2 = "solid", UMP2 = "dashed",
+                        CCSD = "solid", FCI = "dotted"),
+          xlab = "H-H distance R (Å)")
+```
+
+In @fig-h2-curves the FCI curve (thick, dotted) is hidden under CCSD: the two never differ
+by more than `r sprintf("%.0e", max(abs(scan2$CCSD - scan2$FCI)))` Eh,
+which is numerical noise at the level of the convergence thresholds. RHF dissociates far too high.
+RMP2 corrects part of this near equilibrium, but its curve has a
+maximum near `r sprintf("%.1f", scan2$R[scan2$R > 1.5][which.max(scan2$RMP2[scan2$R > 1.5])])` Å,
+turns down again and crosses *below* the exact curve near
+`r sprintf("%.1f", scan2$R[scan2$R > 2 & scan2$RMP2 < scan2$FCI][1])` Å, an
+unphysical result. UMP2 follows UHF to the correct limit, but where UHF
+starts to break spin symmetry (the Coulson-Fischer point, here at
+`r sprintf("%.2f", scan2$R[scan2$S2_UHF > 1e-3][1])` Å on the grid) it has
+a kink, and in the intermediate region it is worse than at equilibrium.
+
+```{r}
+#| label: tbl-h2-spectroscopic
+#| tbl-cap: "H₂, 6-31G: equilibrium bond length R~e~ (Å), minimum energy (Eh) and well depth D~e~ (Eh) from a spline through the scan, and the energy left at 5 Å relative to two H atoms (mEh); experiment in the last row."
+re_de <- function(m) {
+  k <- diatomic_constants(scan2$R, scan2[[m]], E_inf = 2 * E_H)
+  c(k[c("R_e", "E_min", "D_e")], E_5A_minus_2H_mEh = 1000 * (scan2[[m]][scan2$R == 5] - 2 * E_H))
+}
+spec2 <- data.frame(method = meth2, t(sapply(meth2, re_de)), row.names = NULL)
+spec2 <- rbind(spec2, data.frame(method = "experiment", R_e = 0.7414, E_min = NA,
+                                 D_e = 0.1745, E_5A_minus_2H_mEh = NA))
+knitr::kable(spec2, digits = c(0, 4, 6, 6, 2), format.args = list(digits = 10))
+```
+
+@tbl-h2-spectroscopic gives the bond length $R_e$, the minimum energy and the well
+depth $D_e = 2E(\text{H}) - E(R_e)$ for each method (from a spline
+through the scan), and the energy left at 5 Å relative to two atoms.
+Near equilibrium RHF and UHF are identical, and so are RMP2 and UMP2. The
+correlated methods lengthen the bond and deepen the well. FCI in this
+basis still underbinds compared with experiment (0.1745 Eh, 4.75 eV)
+because 6-31G has no polarisation functions; that error belongs to the
+basis, not the method. At 5 Å RHF is
+`r sprintf("%.0f", spec2$E_5A_minus_2H_mEh[1])` mEh too high and RMP2
+`r sprintf("%.0f", -spec2$E_5A_minus_2H_mEh[3])` mEh too *low*.
+
+## Why RMP2 fails and CCSD does not
+
+The left panel of @fig-h2-explain shows the cause of the RMP2 failure: the orbital gap
+$\varepsilon_u - \varepsilon_g$ shrinks as the bond is stretched, and the
+RMP2 correlation energy grows without bound. The right panel shows how
+the exact wavefunction changes: the weight of the HF determinant
+$\sigma_g^2$ falls from almost 1 to one half, while $\sigma_u^2$ rises
+towards one half. The CCSD amplitude $t_{gg}^{uu}$ follows the FCI ratio
+$c_d/c_0$ exactly and goes to -1, the covalent combination
+$(\sigma_g^2 - \sigma_u^2)/\sqrt2$:
+
+```{r}
+#| label: fig-h2-explain
+#| fig-cap: "H₂, 6-31G. Left: RHF orbital gap and RMP2 correlation energy. Right: FCI weights of σg² and σu², and the CCSD amplitude t2 against the FCI ratio c_d/c_0."
+left <- "orbital gap and RMP2 correlation energy (Eh)"
+right <- "weight / amplitude"
+series <- list(gap = c("ε(σu) - ε(σg)", left), RMP2_corr = c("RMP2 correlation energy", left),
+               c0_sq = c("FCI weight σg²", right), cd_sq = c("FCI weight σu²", right),
+               cd_c0 = c("FCI c_d / c_0", right), t2_gu = c("CCSD t2", right))
+expl <- do.call(rbind, lapply(names(series), function(k)
+  data.frame(R = scan2$R, value = scan2[[k]], series = series[[k]][1], panel = series[[k]][2])))
+plot_method_comparison(expl, x = "R", y = "value", colour = "series", panel = "panel", ncol = 2,
+                       colors = c("ε(σu) - ε(σg)" = "#2166ac", "RMP2 correlation energy" = "#e6ab02",
+                                  "FCI weight σg²" = "#2166ac", "FCI weight σu²" = "#d95f02",
+                                  "FCI c_d / c_0" = "#7570b3", "CCSD t2" = "#1b9e77"),
+                       linetypes = c("ε(σu) - ε(σg)" = "solid", "RMP2 correlation energy" = "solid",
+                                     "FCI weight σg²" = "solid", "FCI weight σu²" = "solid",
+                                     "FCI c_d / c_0" = "solid", "CCSD t2" = "dotted"),
+                       point_size = 0, xlab = "R (Å)", ylab = NULL)
+```
+
+The same check, coefficient by coefficient, at three distances. For the
+excitation into the second σ~g~ orbital (σ~g~′, from the outer 6-31G s
+functions) the single excitation $t_1$ is not zero, and the FCI
+coefficient equals $t_2 + t_1^2$, as the expansion of $e^{T_1+T_2}$
+predicts (@tbl-h2-coefficients):
+
+```{r}
+#| label: tbl-h2-coefficients
+#| tbl-cap: "H₂, 6-31G: CCSD amplitudes against FCI coefficients (relative to c~0~) at three distances, for σ~g~² → σ~u~² and for σ~g~² → σ~g~′² (where the CCSD coefficient is t~2~ + t~1~²)."
+pick <- scan2[scan2$R %in% c(0.75, 2.0, 4.0), ]
+knitr::kable(data.frame(R = pick$R,
+                        t2_sigma_u = pick$t2_gu, FCI_sigma_u = pick$cd_c0,
+                        t2_plus_t1sq_sigma_g2 = pick$t2_gg + pick$t1_gg^2,
+                        FCI_sigma_g2 = pick$cgg_c0),
+             digits = 8, format.args = list(digits = 10))
+```
+
+The CCSD and FCI wavefunctions are the same function, written once as an
+exponential and once as a linear combination. For more than two
+electrons this is no longer true, which is what Section [-@sec-he-lif] showed for LiF.
+
+**Summary of the example.** Along the whole H~2~ curve in 6-31G, CCSD
+reproduces FCI to
+`r sprintf("%.0e", max(abs(scan2$CCSD - scan2$FCI)))` Eh, and both give
+$R_e$ = `r sprintf("%.4f", spec2$R_e[spec2$method == "FCI"])` Å and
+$D_e$ = `r sprintf("%.4f", spec2$D_e[spec2$method == "FCI"])` Eh
+(experiment 0.7414 Å and 0.1745 Eh; @fig-h2-curves,
+@tbl-h2-spectroscopic). RHF ends
+`r sprintf("%.0f", spec2$E_5A_minus_2H_mEh[1])` mEh too high at 5 Å, and
+RMP2, built on it, turns down and ends
+`r sprintf("%.0f", -spec2$E_5A_minus_2H_mEh[3])` mEh too low, because its
+energy denominator closes as the orbital gap shrinks (@fig-h2-explain).
+UMP2 dissociates correctly but has a kink where UHF breaks spin
+symmetry. CCSD stays exact because for two electrons its amplitudes
+reproduce every FCI coefficient (@tbl-h2-coefficients).
+
+# Water: accuracy of the total energy against computational cost {#sec-water-cost}
+
+## Two kinds of error, and the price of reducing them
+
+A calculation has two approximations: the **method** (how much of the
+correlation energy it recovers) and the **basis set** (how well the
+orbitals, and the correlated wavefunction, can be represented). Both cost
+time. With $N$ basis functions, the formal cost grows as shown in
+@tbl-cost-scaling.
+
+| method | formal cost | what it adds |
+|---|---|---|
+| HF | $N^4$ | mean field |
+| MP2 | $N^5$ | pair correlation, perturbatively |
+| CISD, CCSD | $N^6$ | pair correlation, iteratively |
+| CCSD(T) | $N^7$ | plus connected triples, perturbatively |
+| FCI | exponential | everything (in the basis) |
+
+: Formal cost of the methods with the number of basis functions $N$. {#tbl-cost-scaling}
+
+Correlation also needs a larger basis than HF. The HF energy converges
+roughly exponentially with the basis
+([Section 3 of the HF page](hartree_fock.html#sec-basis-sets)), but the
+correlation energy converges slowly, about as $X^{-3}$ for cc-pV*X*Z,
+because the wavefunction has a cusp where two electrons meet and Gaussian
+functions describe it poorly.
+
+`water_methods()` runs all methods for one basis, with the O 1s orbital
+frozen, and times each step as the median of three runs (single runs of a
+few milliseconds are noisy). FCI is run where it fits easily (up to 13
+basis functions). The CCSD(T) time includes the CCSD step it starts from.
+
+```{r}
+#| label: water-methods
+lib$num_threads()                          # threads PySCF uses for the timings
+
+median_time <- function(f, n = 3) {
+  times <- numeric(n)
+  for (k in seq_len(n)) times[k] <- system.time(res <- f())[["elapsed"]]
+  list(result = res, time = median(times))
+}
+
+water_methods <- function(basis) {
+  mol <- gto_M(atom = water, basis = basis, verbose = 0)
+  hf   <- median_time(function() { x <- scf_RHF(mol); x$kernel(); x })
+  mf   <- hf$result
+  mp2  <- median_time(function() { x <- mp_MP2(mf, frozen = 1L);  x$kernel(); x$e_tot })
+  cisd <- median_time(function() { x <- ci_CISD(mf, frozen = 1L); x$kernel(); x$e_tot })
+  ccsd <- median_time(function() { x <- cc_CCSD(mf, frozen = 1L); x$kernel(); x })
+  trip <- median_time(function() ccsd$result$ccsd_t())
+  out <- data.frame(basis = basis, functions = mol$nao,
+                    method = c("HF", "MP2", "CISD", "CCSD", "CCSD(T)"),
+                    energy_Eh = c(mf$e_tot, mp2$result, cisd$result,
+                                  ccsd$result$e_tot, ccsd$result$e_tot + trip$result),
+                    time_s = c(hf$time, mp2$time, cisd$time, ccsd$time, ccsd$time + trip$time))
+  if (mol$nao <= 13) {
+    fci_e <- median_time(function() {
+      x <- mcscf_CASCI(mf, as.integer(mol$nao - 1), 8L); x$verbose <- 0L; x$kernel(); x$e_tot
+    })
+    out <- rbind(out, data.frame(basis = basis, functions = mol$nao, method = "FCI",
+                                 energy_Eh = fci_e$result, time_s = fci_e$time))
+  }
+  out$E_corr_Eh <- out$energy_Eh - mf$e_tot
+  out$vs_CCSD_T_mEh <- 1000 * (out$energy_Eh - out$energy_Eh[out$method == "CCSD(T)"])
+  out
+}
+```
+
+## One basis: cc-pVDZ
+
+```{r}
+#| label: tbl-water-dz
+#| tbl-cap: "Water, cc-pVDZ (24 basis functions), O 1s frozen: total energy, time (median of three runs), correlation energy and difference to CCSD(T) for each method."
+w_dz <- water_methods("cc-pvdz")
+knitr::kable(w_dz[, -1], digits = c(0, 0, 7, 3, 7, 3), format.args = list(digits = 12))
+```
+
+With 24 basis functions every method takes a fraction of a second
+(@tbl-water-dz). MP2
+already recovers most of the correlation energy, CISD improves on it only
+slightly, and CCSD is still about 3 mEh above CCSD(T). These differences are
+the *method* errors in this basis. They say nothing yet about how close
+the numbers are to the true energy.
+
+## All basis sets
+
+```{r}
+#| label: water-all
+#| cache: true
+#| cache.extra: !expr if (full_vignette) deparse(water_methods)
+bases3 <- c("sto-3g", "6-31g", "cc-pvdz", "cc-pvtz", "cc-pvqz")
+t_all  <- system.time(w_all <- do.call(rbind, lapply(bases3, water_methods)))[["elapsed"]]
+c(seconds_for_all_bases = t_all)
+```
+
+The results are collected in four tables, one quantity each, with the
+methods in rows and the basis sets in columns (number of basis functions
+in parentheses): total energies (@tbl-water-energy), correlation energies
+(@tbl-water-corr), differences to CCSD(T) in the same basis
+(@tbl-water-vs-ccsdt) and times (@tbl-water-time).
+
+```{r}
+#| label: water-all-tables
+wide <- function(col, scale = 1) {
+  m <- tapply(scale * w_all[[col]], list(factor(w_all$method, levels = names(method_cols)),
+                                         factor(w_all$basis, levels = bases3)), identity)
+  m <- as.data.frame(m)
+  colnames(m) <- sprintf("%s (%d)", bases3, tapply(w_all$functions, factor(w_all$basis, levels = bases3), unique))
+  m
+}
+```
+
+```{r}
+#| label: tbl-water-energy
+#| tbl-cap: "Water, O 1s frozen: total energy (Eh) by method and basis set; number of basis functions in parentheses."
+knitr::kable(wide("energy_Eh"), digits = 6, format.args = list(digits = 12))
+```
+
+```{r}
+#| label: tbl-water-corr
+#| tbl-cap: "Water, O 1s frozen: correlation energy E − E(HF) (Eh) by method and basis set."
+knitr::kable(wide("E_corr_Eh"), digits = 6)
+```
+
+```{r}
+#| label: tbl-water-vs-ccsdt
+#| tbl-cap: "Water: difference to CCSD(T) in the same basis (mEh); positive values lie above CCSD(T)."
+knitr::kable(wide("vs_CCSD_T_mEh"), digits = 2)
+```
+
+```{r}
+#| label: tbl-water-time
+#| tbl-cap: "Water: computation time (s), median of three runs on the threads shown above; the CCSD(T) time includes the CCSD step."
+knitr::kable(wide("time_s"), digits = 3)
+```
+
+Reading the tables:
+
+- **The basis matters more than the method.** Going from cc-pVDZ to
+  cc-pVQZ changes the CCSD(T) energy (@tbl-water-energy) by
+  `r sprintf("%.0f", 1000 * abs(diff(w_all$energy_Eh[w_all$method == "CCSD(T)" & w_all$basis %in% c("cc-pvqz", "cc-pvdz")])))` mEh,
+  far more than the difference between any two correlated methods in one
+  basis. STO-3G and 6-31G have so few functions that even FCI recovers
+  less than half of the correlation energy found with cc-pVQZ.
+- **The method error stabilises.** In the same basis (@tbl-water-vs-ccsdt), CCSD lies about
+  `r sprintf("%.0f", mean(w_all$vs_CCSD_T_mEh[w_all$method == "CCSD" & w_all$basis %in% c("cc-pvtz", "cc-pvqz")]))` mEh
+  above CCSD(T) in the larger bases, and CISD further still. Where FCI is
+  possible, CCSD(T) is within
+  `r sprintf("%.2f", max(abs(w_all$vs_CCSD_T_mEh[w_all$method == "FCI"])))` mEh
+  of it, which is why CCSD(T) serves as the reference.
+- **MP2 improves with the basis relative to the other methods.** In
+  STO-3G and 6-31G it is the worst correlated method, from cc-pVTZ on it
+  lies below CISD, and in cc-pVQZ it recovers
+  `r sprintf("%.0f", 100 * w_all$E_corr_Eh[w_all$method == "MP2" & w_all$basis == "cc-pvqz"] / w_all$E_corr_Eh[w_all$method == "CCSD(T)" & w_all$basis == "cc-pvqz"])` %
+  of the CCSD(T) correlation energy for a small fraction of the cost.
+- **Cost grows steeply** (@tbl-water-time). From cc-pVTZ to cc-pVQZ the number of functions
+  doubles; the time grows by a factor of about
+  `r sprintf("%.0f", w_all$time_s[w_all$method == "CCSD(T)" & w_all$basis == "cc-pvqz"] / w_all$time_s[w_all$method == "CCSD(T)" & w_all$basis == "cc-pvtz"])`
+  for CCSD(T) and
+  `r sprintf("%.0f", w_all$time_s[w_all$method == "MP2" & w_all$basis == "cc-pvqz"] / w_all$time_s[w_all$method == "MP2" & w_all$basis == "cc-pvtz"])`
+  for MP2. For water these times are still seconds, but the same factors
+  apply to larger molecules, where they decide what is affordable. Times
+  of a few milliseconds mostly measure fixed overhead.
+
+## The complete-basis-set limit
+
+The basis-set error can be removed by extrapolation. For HF we use the
+three-point exponential formula of the HF page with cc-pVTZ, cc-pVQZ and
+cc-pV5Z (HF alone in cc-pV5Z takes about two seconds). For the
+correlation energy the $X^{-3}$ behaviour gives a two-point formula
+from cc-pVTZ ($X = 3$) and cc-pVQZ ($X = 4$), with the results in
+@tbl-water-cbs:
+
+$$
+E_\text{corr}^\text{CBS} = \frac{X^3 E_\text{corr}(X) - Y^3 E_\text{corr}(Y)}{X^3 - Y^3} .
+$$
+
+```{r}
+#| label: water-cbs
+#| cache: true
+#| cache.extra: !expr if (full_vignette) deparse(water_methods)
+E_hf <- c(w_all$energy_Eh[w_all$method == "HF" & w_all$basis == "cc-pvtz"],
+          w_all$energy_Eh[w_all$method == "HF" & w_all$basis == "cc-pvqz"],
+          local({ mf5 <- scf_RHF(gto_M(atom = water, basis = "cc-pv5z", verbose = 0)); mf5$kernel() }))
+E_hf_cbs <- cbs_extrapolate(E_hf, X = 3:5, type = "hf")     # three-point formula
+corr <- function(m, b) w_all$E_corr_Eh[w_all$method == m & w_all$basis == b]
+cbs <- data.frame(method = c("MP2", "CISD", "CCSD", "CCSD(T)"))
+cbs$E_corr_TZ  <- sapply(cbs$method, corr, b = "cc-pvtz")
+cbs$E_corr_QZ  <- sapply(cbs$method, corr, b = "cc-pvqz")
+cbs$E_corr_CBS <- cbs_extrapolate(cbind(cbs$E_corr_TZ, cbs$E_corr_QZ), X = c(3, 4))
+cbs$E_CBS_Eh   <- E_hf_cbs + cbs$E_corr_CBS
+c(E_HF_limit = E_hf_cbs)
+```
+
+```{r}
+#| label: tbl-water-cbs
+#| tbl-cap: "Water: correlation energies in cc-pVTZ and cc-pVQZ, their X^−3^ extrapolation to the complete basis set (CBS), and the CBS total energy with the HF limit (Eh)."
+knitr::kable(cbs, digits = 6, format.args = list(digits = 12),
+             col.names = c("method", "E~corr~ TZ", "E~corr~ QZ", "E~corr~ CBS", "E CBS"))
+```
+
+All the calculations so far keep the O 1s electrons frozen. Their
+correlation (core and core-valence) needs basis functions that the
+cc-pVXZ sets lack; the cc-pCVXZ sets on oxygen add them. The core
+correction is the difference between all-electron and frozen-core
+CCSD(T) in these bases, extrapolated in the same way:
+
+```{r}
+#| label: water-core
+#| cache: true
+#| cache.extra: !expr if (full_vignette) deparse(water_methods)
+core_corr <- function(X) {
+  mol <- gto_M(atom = water, verbose = 0,
+               basis = list(O = sprintf("cc-pcv%sz", X), H = sprintf("cc-pv%sz", X)))
+  mf <- scf_RHF(mol); mf$kernel()
+  e <- sapply(list(1L, NULL), function(frz) {
+    x <- cc_CCSD(mf, frozen = frz); x$kernel(); x$e_tot + x$ccsd_t()
+  })
+  c(functions = mol$nao, core_mEh = 1000 * (e[2] - e[1]))
+}
+t_core <- system.time(core <- rbind(TZ = core_corr("t"), QZ = core_corr("q")))[["elapsed"]]
+core
+E_core_cbs <- cbs_extrapolate(core[, "core_mEh"], X = c(3, 4)) / 1000
+c(core_correction_CBS_Eh = E_core_cbs, seconds = t_core)
+```
+
+```{r}
+#| label: tbl-water-budget
+#| tbl-cap: "Water: the total energy built up from the HF limit, the valence CCSD(T) correlation energy at the basis-set limit and the O 1s correlation, against the approximate exact non-relativistic energy (Eh)."
+E_exact <- -76.438   # approximate exact non-relativistic energy (literature value)
+budget <- data.frame(
+  step = c("HF limit", "+ valence correlation, CCSD(T)/CBS", "+ O 1s correlation",
+           "estimate", "approximate exact (literature)"),
+  energy_Eh = c(E_hf_cbs, cbs$E_corr_CBS[4], E_core_cbs,
+                E_hf_cbs + cbs$E_corr_CBS[4] + E_core_cbs, E_exact))
+knitr::kable(budget, digits = 6, format.args = list(digits = 12))
+```
+
+The correlation gap of about 0.37 Eh that ended
+[Section 3 of the HF page](hartree_fock.html#sec-basis-sets) is now closed
+(@tbl-water-budget): HF limit, valence CCSD(T) correlation at the basis-set
+limit and the core correlation together give
+`r sprintf("%.4f", budget$energy_Eh[4])` Eh, within
+`r sprintf("%.0f", 1000 * abs(budget$energy_Eh[4] - E_exact))` mEh of the
+literature estimate. The remaining difference is of the size of what
+is still left out or uncertain: excitations beyond (T), the two
+extrapolations, the geometry, and the reference value itself.
+
+## Accuracy of the total energy against computational cost
+
+@fig-water-tradeoff combines both errors. Each point is one method in one basis,
+placed by its time and by its error against the best frozen-core
+estimate, CCSD(T)/CBS (the core correction is left out because no point
+includes it). Lines join the same method across basis sets:
+
+```{r}
+#| label: fig-water-tradeoff
+#| fig-cap: "Water: error of the total energy against frozen-core CCSD(T)/CBS versus computation time (both log scales). Symbols mark the basis, colours the method. Dotted line: 1 kcal/mol (1.6 mEh)."
+E_ref <- cbs$E_CBS_Eh[4]
+w_all$error_mEh <- 1000 * (w_all$energy_Eh - E_ref)
+w_all$abs_error_mEh <- abs(w_all$error_mEh)
+w_all$time_plot_s <- pmax(w_all$time_s, 1e-4)        # log axis: the fastest runs take < 0.1 ms
+w_all$basis_f <- factor(w_all$basis, levels = bases3)
+plot_method_comparison(w_all, x = "time_plot_s", y = "abs_error_mEh", colour = "method",
+                       shape = "basis_f", colors = method_cols, x_log = TRUE, y_log = TRUE,
+                       hover = c("basis", "functions", "energy_Eh", "time_s"),
+                       reference = data.frame(value = 1.6, label = "1 kcal/mol", linetype = "dotted"),
+                       xlab = "computation time (s)", ylab = "|E - E(CCSD(T)/CBS)| (mEh)")
+```
+
+No calculation here reaches 1 kcal/mol in the *total* energy: even
+CCSD(T)/cc-pVQZ is
+`r sprintf("%.0f", w_all$error_mEh[w_all$method == "CCSD(T)" & w_all$basis == "cc-pvqz"])` mEh
+above its own basis-set limit. Chemistry, however, depends on energy
+*differences* (reaction energies, barriers, binding energies), and much of
+the basis-set error cancels in them when all species are treated alike.
+That is why moderate basis sets, extrapolation and MP2 or CCSD(T) are
+useful in practice, and why the choice is a balance between cost and the
+accuracy the question needs.
+
+**Summary of the example.** For water, the basis set changes the total
+energy far more than the choice among correlated methods: CCSD(T) drops by
+`r sprintf("%.0f", 1000 * abs(diff(w_all$energy_Eh[w_all$method == "CCSD(T)" & w_all$basis %in% c("cc-pvqz", "cc-pvdz")])))` mEh
+from cc-pVDZ to cc-pVQZ (@tbl-water-energy), while within one basis CCSD
+stays a few mEh above CCSD(T), which is itself within
+`r sprintf("%.2f", max(abs(w_all$vs_CCSD_T_mEh[w_all$method == "FCI"])))` mEh
+of FCI where FCI is possible (@tbl-water-vs-ccsdt). CCSD(T)/cc-pVQZ took
+`r sprintf("%.1f", w_all$time_s[w_all$method == "CCSD(T)" & w_all$basis == "cc-pvqz"])` s
+(@tbl-water-time). Extrapolation to the basis-set limit plus the O 1s
+correlation gives `r sprintf("%.4f", budget$energy_Eh[4])` Eh, within
+`r sprintf("%.0f", 1000 * abs(budget$energy_Eh[4] - E_exact))` mEh of the
+literature estimate (@tbl-water-cbs, @tbl-water-budget). No calculation
+reaches 1 kcal/mol in the total energy (@fig-water-tradeoff); useful
+accuracy comes from error cancellation in energy differences.
+
+# Helium dimer: London dispersion {#sec-he2-dispersion}
+
+## A bond made of correlation
+
+Two helium atoms attract each other only very weakly: the potential well
+is about 35 µEh deep (11 K) at about 2.97 Å, which is why helium liquefies
+only at 4.2 K. The attraction is **London dispersion**. The electron
+cloud of each atom fluctuates, the instantaneous dipole of one atom
+polarises the other, and the two fluctuations are correlated so that the
+atoms attract. At long range the energy goes as
+
+$$
+E_\text{int}(R) \approx -\frac{C_6}{R^6} ,
+$$
+
+with $C_6 = 1.461$ Eh $a_0^6$ for helium (literature value, $a_0$ the Bohr
+radius).
+
+HF cannot describe this at all. In HF each electron moves in the
+*average* field of the others, and the average charge distribution of a
+helium atom is spherical, with no dipole to interact with. HF sees only
+the Pauli repulsion of the two closed shells, so its curve is repulsive
+everywhere. In the language of Section [-@sec-he-lif], dispersion is a pair
+excitation in which one electron is excited on atom A and one on atom B
+*at the same time*: a double excitation of the dimer, which MP2 includes
+to second order and CCSD(T) much more completely.
+
+The **interaction energy** is the energy of the dimer minus that of the
+separated atoms:
+
+$$
+E_\text{int}(R) = E_{AB}(R) - E_A - E_B .
+$$
+
+Because the well is only tens of µEh deep, this page uses µEh
+(1 µEh = 10^-6^ Eh; 1 µEh corresponds to 0.316 K) for the interaction
+energies, and tight convergence thresholds.
+
+## Basis-set superposition error and the counterpoise correction
+
+In the dimer each atom can also use the basis functions of its
+neighbour, and this lowers its energy, by an amount that has nothing to
+do with the interaction. The interaction then comes out too attractive:
+the **basis-set superposition error** (BSSE). It is largest in small
+basis sets and disappears only in the complete basis.
+
+The **counterpoise (CP) correction** of Boys and Bernardi computes the
+atoms in the full dimer basis. Atom B is replaced by a *ghost atom*:
+its basis functions stay at its position, but its nucleus and electrons
+are removed. In PySCF a ghost atom is written `ghost-He`:
+
+$$
+E_\text{int}^\text{CP}(R) = E_{AB}(R) - E_{A}^{AB}(R) - E_{B}^{AB}(R) ,
+$$
+
+where the superscript $AB$ means "in the dimer basis". For He~2~ the two
+ghost calculations are identical by symmetry, so one is enough. The
+uncorrected and the CP-corrected interaction energies approach the same
+basis-set limit from below and from above.
+
+`he2_energies()` returns the HF, MP2 and CCSD(T) energies of one system,
+and `he2_point()` the interaction energies with and without the CP
+correction at one distance:
+
+```{r}
+#| label: he2-functions
+he2_energies <- function(atom, basis) {
+  mol <- gto_M(atom = atom, basis = basis, verbose = 0)
+  mf <- scf_RHF(mol); mf$conv_tol <- 1e-11; mf$kernel()
+  mymp <- mp_MP2(mf); mymp$kernel()
+  mycc <- cc_CCSD(mf); mycc$conv_tol <- 1e-10; mycc$kernel()
+  c(HF = mf$e_tot, MP2 = mymp$e_tot, "CCSD(T)" = mycc$e_tot + mycc$ccsd_t())
+}
+
+he2_point <- function(R, basis, E_atom) {
+  E_dimer <- he2_energies(sprintf("He 0 0 0; He 0 0 %.4f", R), basis)
+  E_ghost <- he2_energies(sprintf("He 0 0 0; ghost-He 0 0 %.4f", R), basis)
+  rbind(data.frame(R = R, basis = basis, cp = "CP corrected", method = names(E_dimer),
+                   E_int_uEh = 1e6 * (E_dimer - 2 * E_ghost)),
+        data.frame(R = R, basis = basis, cp = "uncorrected", method = names(E_dimer),
+                   E_int_uEh = 1e6 * (E_dimer - 2 * E_atom)))
+}
+
+he2_curve <- function(basis, R_values) {
+  E_atom <- he2_energies("He 0 0 0", basis)        # free atom in its own basis
+  do.call(rbind, lapply(R_values, he2_point, basis = basis, E_atom = E_atom))
+}
+```
+
+The scans: aug-cc-pVDZ and aug-cc-pVTZ from 2.3 to 6 Å, and aug-cc-pVQZ
+(about 2 s per distance) on a shorter grid around the minimum:
+
+```{r}
+#| label: he2-scan
+#| cache: true
+#| cache.extra: !expr if (full_vignette) c(deparse(he2_energies), deparse(he2_point), deparse(he2_curve))
+R_full <- c(seq(2.3, 4.0, by = 0.1), 4.5, 5.0, 5.5, 6.0)
+R_near <- seq(2.6, 3.6, by = 0.1)
+t_he2 <- system.time({
+  he2 <- rbind(he2_curve("aug-cc-pvdz", R_full),
+               he2_curve("aug-cc-pvtz", R_full),
+               he2_curve("aug-cc-pvqz", R_near))
+})[["elapsed"]]
+c(seconds = t_he2)
+```
+
+## HF, MP2 and CCSD(T)
+
+The CP-corrected curves in aug-cc-pVTZ (@fig-he2-methods), with the
+accurate literature minimum (R~e~ = 2.968 Å, D~e~ = 34.8 µEh, 11.0 K) as a
+cross:
+
+```{r}
+#| label: fig-he2-methods
+#| fig-cap: "He₂ interaction energy from HF, MP2 and CCSD(T), counterpoise corrected, aug-cc-pVTZ. Cross: accurate literature minimum."
+meth4 <- c(HF = "#7f7f7f", MP2 = "#e6ab02", "CCSD(T)" = "#7570b3")
+d <- he2[he2$basis == "aug-cc-pvtz" & he2$cp == "CP corrected" & he2$E_int_uEh <= 60, ]
+plot_method_comparison(d, x = "R", y = "E_int_uEh", colour = "method", colors = meth4,
+                       point_size = 1.5, reference = data.frame(value = 0, label = "", linetype = "solid"),
+                       marks = data.frame(x = 2.968, y = -34.8,
+                                          label = "literature: R_e 2.968 Å, D_e 34.8 µEh (11.0 K)"),
+                       xlab = "He-He distance R (Å)", ylab = "interaction energy (µEh)")
+```
+
+HF is repulsive at every distance. MP2 binds, but only about half as
+strongly as the accurate curve. CCSD(T) comes much closer; the rest of the
+gap is mostly the basis set, as @fig-he2-bsse shows.
+
+## The basis-set superposition error
+
+CCSD(T) in the three basis sets, CP corrected (solid) and uncorrected
+(dashed), in @fig-he2-bsse, and the depth and position of each minimum in
+@tbl-he2-minima:
+
+```{r}
+#| label: fig-he2-bsse
+#| fig-cap: "He₂ CCSD(T) interaction energy in three basis sets, with (solid) and without (dashed) the counterpoise correction."
+basis4 <- c("aug-cc-pvdz" = "#a6cee3", "aug-cc-pvtz" = "#1f78b4", "aug-cc-pvqz" = "#08306b")
+curves <- as.vector(t(outer(names(basis4), c("CP corrected", "uncorrected"), paste, sep = ", ")))
+d <- he2[he2$method == "CCSD(T)" & he2$R <= 4.5 & he2$E_int_uEh <= 40, ]
+d$curve <- factor(paste(d$basis, d$cp, sep = ", "), levels = curves)
+plot_method_comparison(d, x = "R", y = "E_int_uEh", colour = "curve",
+                       colors = setNames(rep(basis4, each = 2), curves),
+                       linetypes = setNames(rep(c("solid", "dashed"), 3), curves), point_size = 0,
+                       marks = data.frame(x = 2.968, y = -34.8, label = "accurate minimum"),
+                       xlab = "He-He distance R (Å)", ylab = "CCSD(T) interaction energy (µEh)")
+```
+
+```{r}
+#| label: tbl-he2-minima
+#| tbl-cap: "He₂: position R~e~ (Å) and depth D~e~ (µEh and K) of the minimum of each MP2 and CCSD(T) curve, with and without the counterpoise correction, from a spline through the scan."
+he2_min <- function(dd) {
+  k <- diatomic_constants(dd$R, dd$E_int_uEh)
+  data.frame(R_e = k[["R_e"]], D_e_uEh = -k[["E_min"]])
+}
+keys <- unique(he2[he2$method != "HF", c("basis", "method", "cp")])
+mins <- do.call(rbind, lapply(seq_len(nrow(keys)), function(k) {
+  dd <- merge(he2, keys[k, ])
+  cbind(keys[k, ], he2_min(dd[order(dd$R), ]))
+}))
+mins <- mins[order(mins$method, mins$cp, match(mins$basis, names(basis4))), ]
+mins$D_e_K <- mins$D_e_uEh * 0.3157751              # 1 µEh = 0.3157751 K
+rownames(mins) <- NULL
+knitr::kable(mins, digits = c(0, 0, 0, 3, 2, 2))
+```
+
+The uncorrected interaction energies are too attractive, by a factor of
+about `r sprintf("%.1f", with(mins, D_e_uEh[method == "CCSD(T)" & cp == "uncorrected" & basis == "aug-cc-pvdz"] / D_e_uEh[method == "CCSD(T)" & cp == "CP corrected" & basis == "aug-cc-pvdz"]))`
+in aug-cc-pVDZ: in such a weak bond the BSSE is as large as the binding
+itself. The CP-corrected well deepens steadily with the basis, while the
+uncorrected one drops from far too deep in aug-cc-pVDZ to about the same
+depth in the two larger bases. The gap between them, the BSSE at the
+minimum, shrinks from
+`r sprintf("%.1f", with(mins, D_e_uEh[method == "CCSD(T)" & cp == "uncorrected" & basis == "aug-cc-pvdz"]) - with(mins, D_e_uEh[method == "CCSD(T)" & cp == "CP corrected" & basis == "aug-cc-pvdz"]))`
+to
+`r sprintf("%.1f", with(mins, D_e_uEh[method == "CCSD(T)" & cp == "uncorrected" & basis == "aug-cc-pvqz"]) - with(mins, D_e_uEh[method == "CCSD(T)" & cp == "CP corrected" & basis == "aug-cc-pvqz"]))`
+µEh. That the uncorrected aug-cc-pVQZ value lies closer to the accurate
+one is luck: there the overbinding from the BSSE cancels part of the
+remaining method and basis errors. CCSD(T)/aug-cc-pVQZ with CP gives D~e~ =
+`r sprintf("%.1f", with(mins, D_e_uEh[method == "CCSD(T)" & cp == "CP corrected" & basis == "aug-cc-pvqz"]))` µEh,
+still below the accurate 34.8 µEh: the remaining basis-set error and the
+excitations beyond (T) both contribute. Dispersion needs both a high level
+of correlation and a large, diffuse basis set.
+
+## The long-range tail
+
+At large distances, multiplying the interaction energy by $R^6$ (in
+bohr) should approach the constant $C_6$. The higher terms
+($-C_8/R^8$, ...) make the product larger at shorter distances
+(@fig-he2-c6):
+
+```{r}
+#| label: fig-he2-c6
+#| fig-cap: "He₂: −E_int R⁶ (Eh a₀⁶) from the counterpoise-corrected MP2 and CCSD(T) curves in aug-cc-pVTZ; dotted line: C₆ = 1.461 Eh a₀⁶ (literature)."
+bohr <- 0.52917721                        # Å per bohr
+tail <- he2[he2$basis == "aug-cc-pvtz" & he2$cp == "CP corrected" &
+            he2$method != "HF" & he2$R >= 3.5, ]
+tail$minus_E_R6 <- -tail$E_int_uEh * 1e-6 * (tail$R / bohr)^6
+plot_method_comparison(tail, x = "R", y = "minus_E_R6", colour = "method",
+                       colors = meth4[c("MP2", "CCSD(T)")], point_size = 2,
+                       reference = data.frame(value = 1.461, label = "C6 (literature)",
+                                              linetype = "dotted"),
+                       xlab = "He-He distance R (Å)", ylab = "-E_int R^6 (Eh a0^6)")
+```
+
+At 6 Å the CCSD(T) product is
+`r sprintf("%.2f", tail$minus_E_R6[tail$method == "CCSD(T)" & tail$R == 6])` Eh $a_0^6$,
+close to the literature $C_6$, so the calculated tail has the London form
+with about the right strength. MP2 gives a somewhat smaller value.
+
+**Summary of the example.** HF is repulsive at every He–He distance;
+the binding of He~2~ is pure correlation (@fig-he2-methods). With the
+counterpoise correction CCSD(T) binds by
+`r sprintf("%.1f", with(mins, D_e_uEh[method == "CCSD(T)" & cp == "CP corrected" & basis == "aug-cc-pvqz"]))` µEh
+in aug-cc-pVQZ, against the accurate 34.8 µEh, and MP2 by much less
+(@tbl-he2-minima). Without the correction the basis-set superposition
+error is as large as the binding in aug-cc-pVDZ and shrinks to
+`r sprintf("%.1f", with(mins, D_e_uEh[method == "CCSD(T)" & cp == "uncorrected" & basis == "aug-cc-pvqz"]) - with(mins, D_e_uEh[method == "CCSD(T)" & cp == "CP corrected" & basis == "aug-cc-pvqz"]))` µEh
+in aug-cc-pVQZ (@fig-he2-bsse). The long-range tail follows the London
+law, with −E~int~R^6^ =
+`r sprintf("%.2f", tail$minus_E_R6[tail$method == "CCSD(T)" & tail$R == 6])` Eh a~0~^6^
+at 6 Å against C~6~ = 1.461 (@fig-he2-c6).
+
+# Ionisation energies {#sec-ionisation}
+
+## Four ways to remove an electron
+
+The first (vertical) ionisation energy is the energy needed to remove
+one electron without changing the geometry:
+$\text{IE} = E(\text{M}^+) - E(\text{M})$. There are several ways to
+compute it:
+
+- **Koopmans' theorem**: $\text{IE} \approx -\varepsilon_\text{HOMO}$, the
+  HF orbital energy of the highest occupied orbital. No second
+  calculation is needed, but the other electrons are assumed to keep
+  their orbitals (*frozen orbitals*) when one is removed.
+- **ΔSCF**: two separate HF calculations, RHF for the molecule and UHF
+  for the cation, and their energy difference. The remaining electrons
+  can now *relax* (contract towards the hole), which lowers the cation
+  energy, but correlation is missing in both.
+- **ΔMP2, ΔCCSD(T)**: the same difference with correlated energies. The
+  molecule has one electron more and therefore more correlation energy
+  than the cation, so correlation *raises* the IE.
+- **EOM-IP-CCSD** (equation-of-motion coupled cluster for ionisation)
+  starts from the CCSD of the neutral molecule and finds the energies of
+  the ionised states directly as eigenvalues, several at once. It treats
+  relaxation and correlation together without a separate calculation
+  for the cation.
+
+This gives the classic picture of why Koopmans' theorem works better than
+it should:
+
+$$
+\text{IE}_\text{exact} \approx \underbrace{-\varepsilon_\text{HOMO}}_\text{Koopmans}
+ \; \underbrace{-\; E_\text{relax}}_{\text{lowers IE}}
+ \; \underbrace{+\; \Delta E_\text{corr}}_{\text{raises IE}} .
+$$
+
+Relaxation and correlation have opposite signs and partly cancel.
+
+All calculations use aug-cc-pVTZ (its diffuse functions describe the
+outer, loosely bound part of the electron density, from which the
+electron is removed), with the 1s core frozen in the correlated
+methods. The
+experimental values are *vertical* IEs from photoelectron spectra. For
+NH~3~ this matters: the cation is planar, so the adiabatic IE
+(10.07 eV) is much lower than the vertical one (10.82 eV).
+
+```{r}
+#| label: ie-geometries
+# NH3: N-H 1.012 Å, H-N-H 106.7° (experimental); N on the z axis.
+# For three bonds at angle a to the axis, cos(HNH) = 1 - 1.5 sin(a)^2
+nh3 <- local({
+  r <- 1.012; hnh <- 106.7 * pi / 180
+  a <- asin(sqrt((1 - cos(hnh)) / 1.5))
+  phi <- 2 * pi * (0:2) / 3
+  paste(c("N 0 0 0", sprintf("H %.6f %.6f %.6f", r * sin(a) * cos(phi),
+                             r * sin(a) * sin(phi), -r * cos(a))), collapse = "; ")
+})
+ie_systems <- list(Ne = "Ne 0 0 0", H2O = water, NH3 = nh3)
+# Experimental vertical first ionisation energies (eV, literature values)
+ie_exp_eV <- c(Ne = 21.565, H2O = 12.62, NH3 = 10.82)
+hartree_eV <- 27.211386
+ie_exp <- ie_exp_eV / hartree_eV          # in Eh
+```
+
+`ie_methods()` runs everything for one molecule: RHF and UHF, the MP2 and
+CCSD(T) energies of both, and three EOM-IP-CCSD roots:
+
+```{r}
+#| label: ie-methods
+ie_methods <- function(atom, basis = "aug-cc-pvtz") {
+  mol0 <- gto_M(atom = atom, basis = basis, verbose = 0)
+  mol1 <- gto_M(atom = atom, basis = basis, charge = 1L, spin = 1L, verbose = 0)
+  neu <- scf_RHF(mol0); neu$conv_tol <- 1e-10; neu$kernel()
+  cat <- scf_UHF(mol1); cat$conv_tol <- 1e-10; cat$kernel()
+  eps_occ <- neu$mo_energy[neu$mo_occ > 0]
+  mp_n <- mp_MP2(neu, frozen = 1L); mp_n$kernel()
+  mp_c <- mp_MP2(cat, frozen = 1L); mp_c$kernel()
+  cc_n <- cc_CCSD(neu, frozen = 1L); cc_n$kernel()
+  cc_c <- cc_CCSD(cat, frozen = 1L); cc_c$kernel()
+  eom  <- unlist(cc_n$ipccsd(nroots = 3L)[[1]])    # three lowest ionised states
+  list(IE = c(Koopmans      = -tail(eps_occ, 1),
+              "ΔSCF"        = cat$e_tot - neu$e_tot,
+              "ΔMP2"        = mp_c$e_tot - mp_n$e_tot,
+              "ΔCCSD(T)"    = (cc_c$e_tot + cc_c$ccsd_t()) - (cc_n$e_tot + cc_n$ccsd_t()),
+              "EOM-IP-CCSD" = eom[1]),
+       koopmans3 = -rev(tail(eps_occ, 3)), eom3 = eom,
+       S2_cation = cat$spin_square()[[1]], functions = mol0$nao,
+       neutral = neu, cation = cat)
+}
+t_ie <- system.time(ie <- lapply(ie_systems, ie_methods))[["elapsed"]]
+c(seconds = t_ie)
+```
+
+```{r}
+#| label: tbl-ie-cations
+#| tbl-cap: "Number of basis functions (aug-cc-pVTZ) and ⟨S^2^⟩ of the UHF cation for the three molecules."
+knitr::kable(data.frame(molecule = names(ie),
+                        functions = sapply(ie, `[[`, "functions"),
+                        S2 = sapply(ie, `[[`, "S2_cation")),
+             digits = c(0, 0, 4), row.names = FALSE,
+             col.names = c("molecule", "basis functions", "⟨S^2^⟩ cation"))
+```
+
+The cations are doublets ($\langle S^2 \rangle$ = 0.75 for a pure
+doublet); the UHF values are close to that, so spin contamination is
+small (@tbl-ie-cations).
+
+## Results
+
+The first ionisation energies of the three molecules by every method, with
+the error against experiment, are in @tbl-ie and @fig-ie.
+
+```{r}
+#| label: tbl-ie
+#| tbl-cap: "First vertical ionisation energies (Eh, aug-cc-pVTZ) of Ne, H~2~O and NH~3~ by each method, and the error against experiment (mEh)."
+ie_tab <- do.call(rbind, lapply(names(ie), function(m)
+  data.frame(molecule = m, method = names(ie[[m]]$IE), IE_Eh = unname(ie[[m]]$IE),
+             error_mEh = 1000 * (unname(ie[[m]]$IE) - ie_exp[[m]]))))
+exp_rows <- data.frame(molecule = names(ie_exp), method = "experiment",
+                       IE_Eh = unname(ie_exp), error_mEh = 0)
+ie_tab <- rbind(ie_tab, exp_rows)
+ie_tab <- ie_tab[order(match(ie_tab$molecule, names(ie_exp))), ]
+ie_tab$note <- ifelse(ie_tab$method == "experiment",
+                      sprintf("%.3f eV, vertical", ie_exp_eV[ie_tab$molecule]), "")
+rownames(ie_tab) <- NULL
+knitr::kable(ie_tab, digits = c(0, 0, 4, 1, 0))
+```
+
+```{r}
+#| label: fig-ie
+#| fig-cap: "First vertical ionisation energy of Ne, H₂O and NH₃ (aug-cc-pVTZ): error against experiment (mEh) by method. Dotted lines: ±1 kcal/mol (±1.6 mEh)."
+ie_meth <- names(ie$Ne$IE)
+mol_cols <- c(Ne = "#7570b3", H2O = "#2166ac", NH3 = "#1b9e77")
+d <- ie_tab[ie_tab$method != "experiment", ]
+d$method <- factor(d$method, levels = ie_meth)
+plot_method_comparison(d, x = "method", y = "error_mEh", colour = "molecule", colors = mol_cols,
+                       hover = "IE_Eh", ylab = "IE - IE(experiment) (mEh)",
+                       reference = data.frame(value = c(1.6, -1.6), label = "", linetype = "dotted"))
+```
+
+The pattern is the same for all three molecules. Koopmans' theorem is too
+high, ΔSCF too low, and the correlated methods close in on experiment from
+the two sides. ΔMP2 already removes most of the error. ΔCCSD(T) and
+EOM-IP-CCSD are within 3 mEh for the two molecules and within 9 mEh for
+neon. The remaining differences are of the
+size of the basis-set error and of the uncertainty of the experimental
+vertical values.
+
+## Relaxation against correlation
+
+The two corrections to Koopmans' theorem can be separated:
+the relaxation energy is $E_\text{relax} = \text{IE}_\text{Koopmans} -
+\text{IE}_\Delta\text{SCF}$, and the correlation contribution
+$\Delta E_\text{corr} = \text{IE}_{\Delta\text{CCSD(T)}} - \text{IE}_\Delta\text{SCF}$
+(@tbl-ie-decomposition):
+
+```{r}
+#| label: tbl-ie-decomposition
+#| tbl-cap: "Ionisation energy split into Koopmans' value, orbital relaxation (Koopmans − ΔSCF, with a minus sign) and correlation (ΔCCSD(T) − ΔSCF), with ΔCCSD(T) and experiment (Eh)."
+decomp <- t(sapply(ie, function(x) c(
+  Koopmans_Eh   = x$IE[["Koopmans"]],
+  relaxation_Eh = -(x$IE[["Koopmans"]] - x$IE[["ΔSCF"]]),
+  correlation_Eh = x$IE[["ΔCCSD(T)"]] - x$IE[["ΔSCF"]],
+  DCCSD_T_Eh    = x$IE[["ΔCCSD(T)"]])))
+knitr::kable(cbind(decomp, experiment_Eh = ie_exp[rownames(decomp)]), digits = 4)
+```
+
+Relaxation lowers the IE by
+`r sprintf("%.0f", -1000 * max(decomp[, "relaxation_Eh"]))` to
+`r sprintf("%.0f", -1000 * min(decomp[, "relaxation_Eh"]))` mEh and
+correlation raises it by
+`r sprintf("%.0f", 1000 * min(decomp[, "correlation_Eh"]))` to
+`r sprintf("%.0f", 1000 * max(decomp[, "correlation_Eh"]))` mEh. The
+cancellation is far from complete, so Koopmans' theorem is still
+`r sprintf("%.0f", min(d$error_mEh[d$method == "Koopmans"]))` to
+`r sprintf("%.0f", max(d$error_mEh[d$method == "Koopmans"]))` mEh too
+high, but its error is smaller than either correction on its own.
+
+### What relaxation looks like
+
+When an electron leaves the HOMO, the remaining electrons rearrange.
+@fig-ie-relaxation shows this for water as a density difference:
+
+$$
+\delta\rho = \rho(\text{H}_2\text{O}^+) - \left[\rho(\text{H}_2\text{O}) - |\varphi_\text{HOMO}|^2\right] ,
+$$
+
+the cation density (ΔSCF) minus the frozen-orbital cation of Koopmans'
+theorem. Red is where the remaining electrons gather and blue where they
+leave; δρ integrates to zero. The toggle shows the hole itself,
+$|\varphi_\text{HOMO}|^2$ (the 1b~1~ lone pair on oxygen):
+
+```{r}
+#| label: fig-ie-relaxation
+#| fig-cap: "Water, aug-cc-pVTZ: the relaxation of the other electrons after ionisation, δρ (red: gain, blue: loss; isovalue ±0.003), and the HOMO hole |φ_HOMO|² (toggle, isovalue 0.01)."
+neu   <- ie$H2O$neutral
+mf_c  <- ie$H2O$cation
+D_neu <- neu$make_rdm1()
+D_cat <- mf_c$make_rdm1()                             # 2 x n x n: alpha and beta
+D_cat <- D_cat[1, , ] + D_cat[2, , ]
+homo  <- neu$mo_coeff[, orbital_index(neu, "HOMO")]
+D_hole <- tcrossprod(homo)                            # |phi_HOMO|^2 as a density matrix
+cube_relax <- density_cube(neu, dm = D_cat - (D_neu - D_hole), nx = 50, ny = 50, nz = 50)
+cube_hole  <- density_cube(neu, dm = D_hole, nx = 50, ny = 50, nz = 50)
+NGLVieweR_mole(neu) |>
+  addCube(cube_relax, isolevel = 0.003, sign = "both", color = c("red", "blue"),
+          name = "relaxation") |>
+  addCube(cube_hole, isolevel = 0.01, sign = "positive", color = c("#e6ab02", "#e6ab02"),
+          name = "HOMO hole") |>
+  addVisibilityToggle("relaxation", names = "relaxation") |>
+  addVisibilityToggle("HOMO hole", names = "HOMO hole", visible = FALSE)
+```
+
+Where the relaxation goes, atom by atom (@tbl-ie-relaxation-pop):
+
+```{r}
+#| label: tbl-ie-relaxation-pop
+#| tbl-cap: "Water: Mulliken populations of the relaxation density δρ by atom (electrons; positive = gained)."
+D_relax <- D_cat - (D_neu - D_hole)
+S <- neu$mol$intor("int1e_ovlp")
+pop_ao <- rowSums(D_relax * S)                        # diag(D S), per AO
+atom_of_ao <- sapply(strsplit(trimws(unlist(neu$mol$ao_labels())), " +"),
+                     function(f) paste0(f[2], as.integer(f[1]) + 1))   # e.g. "O1", "H2"
+pop_relax <- tapply(pop_ao, factor(atom_of_ao, levels = unique(atom_of_ao)), sum)
+knitr::kable(data.frame(atom = names(pop_relax), population = as.vector(pop_relax)),
+             digits = c(0, 3), col.names = c("atom", "δρ population (e)"))
+```
+
+The remaining electrons move towards oxygen, the atom that lost the
+electron, to screen the positive hole; the hydrogen atoms give up
+density. This rearrangement, missing from the frozen orbitals of
+Koopmans' theorem, is what lowers the cation energy by the relaxation
+energy.
+
+## More than one ionisation: the water photoelectron spectrum
+
+Koopmans' theorem gives an IE for every occupied orbital, and EOM-IP-CCSD
+gives several ionised states at once. Water's photoelectron spectrum
+has three valence bands, from the 1b~1~, 3a~1~ and 1b~2~ orbitals
+(experimental vertical values 12.62, 14.74 and 18.51 eV). @tbl-water-pes
+gives the three ionisation energies and @fig-water-pes draws them:
+
+```{r}
+#| label: tbl-water-pes
+#| tbl-cap: "Water: the three lowest vertical ionisation energies (Eh) from Koopmans' theorem, EOM-IP-CCSD (aug-cc-pVTZ) and experiment."
+pes_exp_eV <- c(12.62, 14.74, 18.51)
+pes <- data.frame(state = rep(c("1b1", "3a1", "1b2"), 3),
+                  method = rep(c("Koopmans", "EOM-IP-CCSD", "experiment"), each = 3),
+                  IE_Eh = c(ie$H2O$koopmans3, ie$H2O$eom3, pes_exp_eV / hartree_eV))
+pes$x <- match(pes$method, unique(pes$method))
+knitr::kable(reshape(pes[, 1:3], idvar = "state", timevar = "method", direction = "wide"),
+             digits = 4, row.names = FALSE,
+             col.names = c("band", "Koopmans", "EOM-IP-CCSD", "experiment"))
+```
+
+```{r}
+#| label: fig-water-pes
+#| fig-cap: "Water: the three lowest vertical ionisation energies from Koopmans' theorem, EOM-IP-CCSD and experiment, as level diagrams."
+state_cols <- c("1b1" = "#2166ac", "3a1" = "#1b9e77", "1b2" = "#d95f02")
+p <- plot_ly()
+for (st in names(state_cols)) {
+  ds <- pes[pes$state == st, ]
+  for (k in seq_len(nrow(ds))) {
+    p <- add_trace(p, x = ds$x[k] + c(-0.3, 0.3), y = rep(ds$IE_Eh[k], 2), type = "scatter",
+                   mode = "lines", line = list(color = state_cols[[st]], width = 4),
+                   name = st, legendgroup = st, showlegend = (k == 1),
+                   text = sprintf("%s, %s: %.4f Eh", st, ds$method[k], ds$IE_Eh[k]),
+                   hoverinfo = "text")
+  }
+}
+p |> layout(xaxis = list(tickvals = 1:3, ticktext = unique(pes$method), title = "",
+                         range = c(0.4, 3.6)),
+            yaxis = list(title = "vertical IE (Eh)"))
+```
+
+Koopmans' theorem keeps the order of the bands but puts each too high.
+EOM-IP-CCSD brings the first two within
+`r sprintf("%.0f", max(abs(1000 * (ie$H2O$eom3[1:2] - pes_exp_eV[1:2] / hartree_eV))))` mEh
+of experiment; the third (1b~2~, a broad band with strong vibrational
+structure) is still
+`r sprintf("%.0f", 1000 * (ie$H2O$eom3[3] - pes_exp_eV[3] / hartree_eV))` mEh
+too high.
+
+**Summary of the example.** For Ne, H~2~O and NH~3~, Koopmans' theorem
+puts the first ionisation energy
+`r sprintf("%.0f", min(d$error_mEh[d$method == "Koopmans"]))`–`r sprintf("%.0f", max(d$error_mEh[d$method == "Koopmans"]))` mEh
+too high and ΔSCF
+`r sprintf("%.0f", -max(d$error_mEh[d$method == "ΔSCF"]))`–`r sprintf("%.0f", -min(d$error_mEh[d$method == "ΔSCF"]))` mEh
+too low; ΔCCSD(T) and EOM-IP-CCSD come within a few mEh of experiment
+(@tbl-ie, @fig-ie). Orbital relaxation lowers the ionisation energy by
+`r sprintf("%.0f", -1000 * max(decomp[, "relaxation_Eh"]))`–`r sprintf("%.0f", -1000 * min(decomp[, "relaxation_Eh"]))` mEh
+and correlation raises it by
+`r sprintf("%.0f", 1000 * min(decomp[, "correlation_Eh"]))`–`r sprintf("%.0f", 1000 * max(decomp[, "correlation_Eh"]))` mEh,
+so the two partly cancel in Koopmans' theorem (@tbl-ie-decomposition).
+In water the relaxation moves
+`r sprintf("%.2f", pop_relax[["O1"]])` e towards oxygen
+(@fig-ie-relaxation, @tbl-ie-relaxation-pop), and EOM-IP-CCSD reproduces
+the first two photoelectron bands within a few mEh (@tbl-water-pes,
+@fig-water-pes).
+
+# Natural orbitals and multireference character {#sec-lih-natural-orbitals}
+
+## Occupation numbers measure how far from one determinant we are
+
+Any wavefunction defines a one-electron density matrix $\gamma$. Its
+eigenvectors are the **natural orbitals**, and its eigenvalues the
+**natural occupation numbers** $n_i$, between 0 and 2, which add up to
+the number of electrons:
+
+$$
+\gamma\, \mathbf{u}_i = n_i\, \mathbf{u}_i , \qquad \sum_i n_i = N .
+$$
+
+For one determinant such as HF, every occupation is exactly 2 or 0. A
+correlated wavefunction has fractional occupations, and *how* fractional
+tells what kind of correlation it is:
+
+- **Dynamic correlation**: all occupations stay close to 2 or 0 (for
+  example 1.97 and 0.02). The electrons avoid each other at short range;
+  HF is a good starting point, and MP2 or CCSD(T) fix the rest
+  (Sections [-@sec-he-lif]–[-@sec-ionisation]).
+- **Static (non-dynamic) correlation**: some occupations move far from 2
+  and 0, towards 1 and 1. Two or more determinants matter about equally,
+  and no single determinant is a good starting point. This is
+  **multireference character**; the H~2~ dissociation of Section [-@sec-h2-dissociation] was
+  the simplest case.
+
+**CASSCF** (complete active space SCF) is built for this case. A few
+*active* orbitals hold a few *active* electrons, CAS(*n*,*m*) for
+*n* electrons in *m* orbitals. Within the active space the wavefunction is
+a full CI, and the orbitals themselves are optimised at the same time.
+The other orbitals stay doubly occupied (core) or empty. CASSCF describes
+static correlation well, but it misses most of the dynamic correlation
+outside the active space.
+
+LiH shows both kinds of correlation. Near equilibrium the bond is ionic
+(about Li^+^H^-^), and HF works well. The neutral atoms Li + H lie lower
+than the ions Li^+^ + H^-^ at large distance, so the wavefunction changes
+from ionic to covalent as the bond is stretched, and at dissociation the
+two bond electrons sit on different atoms, like the H~2~ pair of
+Section [-@sec-h2-dissociation]. The active space CAS(2,2) is the bonding σ orbital and its
+antibonding partner σ\*; the Li 1s pair stays in the core.
+
+## The scan
+
+`lih_point()` runs RHF, FCI and CASSCF(2,2) at one distance (cc-pVDZ,
+19 functions; FCI for four electrons is cheap). It returns the energies,
+the four largest FCI natural occupations, the CASSCF active occupations,
+the weight of the HF determinant in the FCI wavefunction, and the dipole
+moment from the FCI density. The CASSCF active orbitals are picked by
+symmetry (two σ orbitals, irrep A1 in PySCF's C~2v~ subgroup), and each
+point starts from the CASSCF orbitals of the previous one, so the active
+space follows the same two orbitals along the curve:
+
+```{r}
+#| label: lih-point
+mcscf_mod <- pyscf_import("mcscf")
+lih_point <- function(R, guess = NULL) {
+  mol <- gto_M(atom = sprintf("Li 0 0 0; H 0 0 %.4f", R), basis = "cc-pvdz",
+               symmetry = TRUE, verbose = 0)
+  mf <- scf_RHF(mol); mf$conv_tol <- 1e-10; mf$kernel()
+  # FCI: energy, CI vector, one-electron density matrix in the MO basis
+  myfci <- fci_FCI(mf)
+  res <- myfci$kernel()
+  g_mo <- myfci$make_rdm1(res[[2]], mol$nao, mol$nelectron)
+  no <- eigen(g_mo, symmetric = TRUE)                  # natural orbitals (MO basis)
+  D_ao <- mf$mo_coeff %*% g_mo %*% t(mf$mo_coeff)
+  mu <- mf$dip_moment(mol, D_ao, verbose = 0L)          # Debye
+  # CASSCF(2,2): two active sigma (A1) orbitals, one doubly occupied A1 core
+  mc <- mcscf_CASSCF(mf, 2L, 2L)
+  mo0 <- if (is.null(guess)) mcscf_mod$sort_mo_by_irrep(mc, mf$mo_coeff, list(A1 = 2L), list(A1 = 1L))
+         else mcscf_mod$project_init_guess(mc, guess)
+  mc$kernel(mo0)
+  n_cas <- eigen(mc$fcisolver$make_rdm1(mc$ci, 2L, c(1L, 1L)), symmetric = TRUE)$values
+  list(row = data.frame(R = R, RHF = mf$e_tot, CASSCF = mc$e_tot, FCI = res[[1]],
+                        n1 = no$values[1], n2 = no$values[2], n3 = no$values[3], n4 = no$values[4],
+                        cas_n1 = n_cas[1], cas_n2 = n_cas[2],
+                        c0_sq = res[[2]][1, 1]^2,
+                        dipole_FCI = abs(mu[[3]]),
+                        dipole_RHF = abs(mf$dip_moment(verbose = 0L)[[3]])),
+       mc_mo = mc$mo_coeff, mf = mf, no_ao = mf$mo_coeff %*% no$vectors, n = no$values)
+}
+```
+
+```{r}
+#| label: lih-scan
+R_lih <- round(seq(1.0, 6.0, by = 0.1), 2)
+t_lih <- system.time({
+  lih_pts <- vector("list", length(R_lih)); guess <- NULL
+  for (k in seq_along(R_lih)) {
+    lih_pts[[k]] <- lih_point(R_lih[k], guess)
+    guess <- lih_pts[[k]]$mc_mo
+  }
+})[["elapsed"]]
+lih <- do.call(rbind, lapply(lih_pts, `[[`, "row"))
+
+# Separated atoms in the same basis: Li (doublet, FCI) and H (one electron)
+mol_Li <- gto_M(atom = "Li 0 0 0", basis = "cc-pvdz", spin = 1L, verbose = 0)
+mf_Li <- scf_ROHF(mol_Li); invisible(mf_Li$kernel())
+E_Li <- fci_FCI(mf_Li)$kernel()[[1]]
+mol_H6 <- gto_M(atom = "H 0 0 0", basis = "cc-pvdz", spin = 1L, verbose = 0)
+E_H6 <- scf_UHF(mol_H6)$kernel()
+c(points = nrow(lih), seconds = t_lih, E_Li_plus_E_H = E_Li + E_H6)
+```
+
+## Energies
+
+The three potential energy curves are in @fig-lih-energy, and the bond
+lengths and well depths in @tbl-lih-spectroscopic.
+
+```{r}
+#| label: fig-lih-energy
+#| fig-height: 5.5
+#| fig-cap: "LiH, cc-pVDZ. Top: RHF, CASSCF(2,2) and FCI potential energy curves, with the energy of the separated atoms (dotted). Bottom: error against FCI."
+cols6 <- c(RHF = "#7f7f7f", CASSCF = "#d95f02", FCI = "#2166ac")
+plot_scan(lih, methods = names(cols6), reference = "FCI", limits = c("Li + H" = E_Li + E_H6),
+          colors = cols6, xlab = "Li-H distance R (Å)")
+```
+
+```{r}
+#| label: tbl-lih-spectroscopic
+#| tbl-cap: "LiH, cc-pVDZ: equilibrium bond length R~e~ (Å) and well depth D~e~ (Eh) from a spline through the scan, and the energy at 6 Å relative to the separated atoms (mEh); experiment in the last row."
+lih_min <- function(m) {
+  k <- diatomic_constants(lih$R, lih[[m]], E_inf = E_Li + E_H6)
+  c(k[c("R_e", "D_e")], E_6A_minus_atoms_mEh = 1000 * (lih[[m]][lih$R == 6] - (E_Li + E_H6)))
+}
+spec6 <- data.frame(method = names(cols6), t(sapply(names(cols6), lih_min)), row.names = NULL)
+spec6 <- rbind(spec6, data.frame(method = "experiment", R_e = 1.5949, D_e = 2.515 / hartree_eV,
+                                 E_6A_minus_atoms_mEh = NA))
+knitr::kable(spec6, digits = c(0, 4, 4, 2))
+```
+
+The experimental well depth is 0.0924 Eh (2.515 eV). RHF does well at
+the bottom of the well but goes to far too high an energy at large
+distance, as in H~2~. CASSCF(2,2) has the right shape: its error against
+FCI is
+`r sprintf("%.1f", 1000 * (lih$CASSCF - lih$FCI)[lih$R == 1.6])` mEh at
+1.6 Å but only
+`r sprintf("%.2f", 1000 * (lih$CASSCF - lih$FCI)[lih$R == 6])` mEh at
+6 Å. Near equilibrium the missing correlation is dynamic (outside the
+two active orbitals); at long range almost all of it is the static
+correlation of the stretched pair, which CAS(2,2) describes completely.
+
+## Natural occupations along the bond
+
+@fig-lih-occupations follows the natural occupation numbers along the
+curve.
+
+```{r}
+#| label: fig-lih-occupations
+#| fig-cap: "LiH: natural occupation numbers of the FCI wavefunction (lines) and of CASSCF(2,2) (dots), and the weight c₀² of the HF determinant in the FCI wavefunction."
+occ_series <- c(n1 = "FCI n1 (Li 1s)", n2 = "FCI n2 (σ)", n3 = "FCI n3 (σ*)", n4 = "FCI n4",
+                cas_n1 = "CASSCF σ", cas_n2 = "CASSCF σ*", c0_sq = "c₀² (HF determinant)")
+occ <- do.call(rbind, lapply(names(occ_series), function(k)
+  data.frame(R = lih$R, value = lih[[k]], series = occ_series[[k]])))
+occ$series <- factor(occ$series, levels = occ_series)
+plot_method_comparison(occ, x = "R", y = "value", colour = "series",
+                       lines = occ_series[c("n1", "n2", "n3", "n4", "c0_sq")], point_size = 1.5,
+                       colors = setNames(c("#7f7f7f", "#2166ac", "#d95f02", "#1b9e77",
+                                           "#2166ac", "#d95f02", "black"), occ_series),
+                       linetypes = setNames(c("solid", "solid", "solid", "solid", "solid", "solid",
+                                              "dashed"), occ_series),
+                       xlab = "Li-H distance R (Å)", ylab = "occupation number / weight")
+```
+
+Near equilibrium the occupations are close to 2 and 0, with the bond pair
+at `r sprintf("%.3f", lih$n2[lih$R == 1.6])` and its antibonding partner
+at `r sprintf("%.3f", lih$n3[lih$R == 1.6])`: one determinant is a good
+description, and the correlation is dynamic. Beyond about 3 Å the two
+occupations move together quickly, and at 6 Å they are
+`r sprintf("%.3f", lih$n2[lih$R == 6])` and
+`r sprintf("%.3f", lih$n3[lih$R == 6])`, one electron in each: two
+determinants are now equally important. The HF determinant keeps only
+`r sprintf("%.0f", 100 * lih$c0_sq[lih$R == 6])` % of the FCI
+wavefunction. This weight depends on the orbitals used, and the RHF
+orbitals are poor at long range, so the occupation numbers, which do not
+depend on any choice of orbitals, are the better measure. The Li 1s pair
+(n1) stays at 2 throughout, which is why it can stay in the CASSCF core.
+CASSCF(2,2) follows the FCI σ and σ\* occupations closely.
+
+## From ionic to covalent: the dipole moment
+
+The change of character shows directly in the dipole moment. An ionic
+Li^+^H^-^ pair has a dipole that grows with distance, and two neutral atoms
+have none (@fig-lih-dipole):
+
+```{r}
+#| label: fig-lih-dipole
+#| fig-cap: "LiH, cc-pVDZ: dipole moment from the FCI and RHF densities along the bond. Cross: experimental value at the equilibrium distance."
+dip <- rbind(data.frame(R = lih$R, value = lih$dipole_FCI, method = "FCI"),
+             data.frame(R = lih$R, value = lih$dipole_RHF, method = "RHF"))
+plot_method_comparison(dip, x = "R", y = "value", colour = "method",
+                       colors = c(FCI = "#2166ac", RHF = "#7f7f7f"), point_size = 0,
+                       marks = data.frame(x = 1.5949, y = 5.88, label = "experiment"),
+                       xlab = "Li-H distance R (Å)", ylab = "|dipole| (D)")
+```
+
+At 1.6 Å the FCI dipole is
+`r sprintf("%.2f", lih$dipole_FCI[lih$R == 1.6])` D (experiment 5.88 D).
+It grows up to about
+`r sprintf("%.1f", lih$R[which.max(lih$dipole_FCI)])` Å, where the
+electron starts to move back to lithium, and then drops to zero: the
+ionic bond has turned into two neutral atoms. RHF keeps the ionic
+character and its dipole keeps growing, which is the same failure as its
+energy at long range.
+
+## The natural orbitals in 3D
+
+At 4 Å, in the middle of the change, the two FCI natural orbitals σ and
+σ\* have occupations
+`r sprintf("%.2f", lih_pts[[which(R_lih == 4)]]$n[2])` and
+`r sprintf("%.2f", lih_pts[[which(R_lih == 4)]]$n[3])`. Their sum and
+difference put one electron on each atom, like the UHF orbitals of H~2~
+on the [HF page](hartree_fock.html#sec-uhf) (@fig-lih-no):
+
+```{r}
+#| label: fig-lih-no
+#| fig-cap: "LiH at 4 Å, cc-pVDZ (Li left, H right): the FCI natural orbitals σ (bonding) and σ* (antibonding), isovalue 0.03, with their occupations on the buttons. Use the buttons to switch."
+pt4 <- lih_pts[[which(R_lih == 4)]]
+NGLVieweR_mole(pt4$mf) |>
+  addOrbital(pt4$mf, 2, mo_coeff = pt4$no_ao, isolevel = 0.03, nx = 50, ny = 50, nz = 50,
+             name = "sigma") |>
+  addOrbital(pt4$mf, 3, mo_coeff = pt4$no_ao, isolevel = 0.03, nx = 50, ny = 50, nz = 50,
+             name = "sigma*", color = c("#1b9e77", "#d95f02")) |>
+  addVisibilityToggle(sprintf("σ (n = %.2f)", pt4$n[2]), names = "sigma") |>
+  addVisibilityToggle(sprintf("σ* (n = %.2f)", pt4$n[3]), names = "sigma*", visible = FALSE)
+```
+
+**Summary of the example.** Near its equilibrium distance LiH is a
+single-determinant molecule: the FCI occupations of σ and σ\* are
+`r sprintf("%.3f", lih$n2[lih$R == 1.6])` and
+`r sprintf("%.3f", lih$n3[lih$R == 1.6])` at 1.6 Å, and RHF gives a good
+bond length (@tbl-lih-spectroscopic). Stretching the bond moves the two
+occupations to
+`r sprintf("%.3f", lih$n2[lih$R == 6])` and
+`r sprintf("%.3f", lih$n3[lih$R == 6])` at 6 Å (@fig-lih-occupations):
+two determinants matter equally, RHF ends
+`r sprintf("%.0f", spec6$E_6A_minus_atoms_mEh[1])` mEh above the separated
+atoms, and CASSCF(2,2), whose error against FCI falls from
+`r sprintf("%.1f", 1000 * (lih$CASSCF - lih$FCI)[lih$R == 1.6])` to
+`r sprintf("%.2f", 1000 * (lih$CASSCF - lih$FCI)[lih$R == 6])` mEh, describes
+the static correlation (@fig-lih-energy). The FCI dipole shows the change
+from ionic to covalent: it peaks near
+`r sprintf("%.1f", lih$R[which.max(lih$dipole_FCI)])` Å and falls to zero,
+while the RHF dipole keeps growing (@fig-lih-dipole); the natural orbitals
+at 4 Å are in @fig-lih-no.
+
+# Excited states of formaldehyde {#sec-formaldehyde}
+
+## Three ways to excite a molecule
+
+Formaldehyde, H~2~C=O, is the simplest carbonyl compound and the standard
+test case for excited states. Its highest occupied orbital is a
+non-bonding lone pair on oxygen (**n**), below it lies the C=O
+**π** orbital, and the lowest empty valence orbital is **π\***. The
+classic transitions are n→π\* (the weak near-UV band of aldehydes and
+ketones) and π→π\*, plus **Rydberg** states, in which an electron goes
+into a large, diffuse orbital (3s, 3p, ...) around the whole molecule,
+like an electron of an excited atom.
+
+The methods, from the simplest:
+
+- **CIS** (configuration interaction with singles): the excited state is a
+  linear combination of all singly excited determinants $\Phi_i^a$, with
+  coefficients from the eigenvalue problem $\mathbf{A}\mathbf{X} =
+  \omega\mathbf{X}$, where
+  $A_{ia,jb} = (\varepsilon_a - \varepsilon_i)\delta_{ij}\delta_{ab} +
+  \langle\text{coupling}\rangle$. It is the excited-state analogue of HF
+  and has no correlation. In PySCF it is the Tamm-Dancoff approximation
+  (`TDA`) applied to HF.
+- **TDHF** (time-dependent HF, also called RPA) adds de-excitations,
+  $$
+  \begin{pmatrix} \mathbf{A} & \mathbf{B} \\ \mathbf{B} & \mathbf{A} \end{pmatrix}
+  \begin{pmatrix} \mathbf{X} \\ \mathbf{Y} \end{pmatrix}
+  = \omega \begin{pmatrix} \mathbf{1} & \mathbf{0} \\ \mathbf{0} & \mathbf{-1} \end{pmatrix}
+  \begin{pmatrix} \mathbf{X} \\ \mathbf{Y} \end{pmatrix} ,
+  $$
+  which describes the linear response of the HF ground state to light.
+- **EOM-EE-CCSD** (equation-of-motion CCSD for excitation energies) finds
+  excited states as eigenstates of the CCSD similarity-transformed
+  Hamiltonian $e^{-T}He^{T}$ in the space of single and double
+  excitations. It includes correlation in both the ground and the excited
+  states and is usually within about 0.1-0.3 eV (4-10 mEh) for states of
+  single-excitation character.
+
+The intensity of a transition is its **oscillator strength**
+$f = \tfrac{2}{3}\,\omega\,|\langle 0|\hat{\boldsymbol\mu}|n\rangle|^2$. In
+the C~2v~ point group of formaldehyde the dipole operator has components
+of symmetry A~1~ (*z*, along C=O), B~1~ (*x*, out of plane) and B~2~
+(*y*, in plane), so transitions to A~2~ states are **forbidden**
+($f = 0$). With the molecule in the *yz* plane, n has b~2~ and π and
+π\* have b~1~ symmetry, so n→π\* is b~2~ × b~1~ = A~2~: it is dark.
+
+```{r}
+#| label: h2co-geometry
+# Formaldehyde, experimental geometry: C=O 1.205 Å, C-H 1.101 Å, H-C-H 116.3°,
+# molecule in the yz plane with C=O along z
+h2co <- local({
+  hch <- 116.3 * pi / 180
+  y <- 1.101 * sin(hch / 2); z <- -1.101 * cos(hch / 2)
+  sprintf("C 0 0 0; O 0 0 1.205; H 0 %.6f %.6f; H 0 %.6f %.6f", y, z, -y, z)
+})
+# Approximate experimental vertical excitation energies (eV, literature)
+h2co_exp_eV <- c("1A2 n→π*" = 4.07, "1B2 n→3s" = 7.09, "3A2 n→π*" = 3.50)
+```
+
+## Labelling the states
+
+Each state is named by its symmetry and by its character. The symmetry
+is the product of the symmetries of the orbitals of the dominant
+excitation $i \to a$ (the largest coefficient in $\mathbf X$ for CIS and
+TDHF, in the singles part $r_1$ for EOM-CCSD); PySCF numbers the C~2v~
+irreps so that this product is a bitwise XOR of their ids. The occupied
+orbital gets a chemical name: n (the HOMO), π (the occupied b~1~ orbital)
+or σ.
+
+Naming the *virtual* side needs care. With diffuse functions the HF
+virtual orbitals are no longer clean: in aug-cc-pVDZ the valence π\*
+orbital is spread over two canonical virtuals, mixed with diffuse 3p
+functions. A better measure is the **valence weight** of the excited
+electron: the share of it that lies in the span of a minimal basis of
+atomic valence orbitals (PySCF's MINAO basis: 1s on H; 1s, 2s and 2p on
+C and O). Compact valence orbitals such as π\* have most of their weight
+there, diffuse Rydberg orbitals almost none (below 0.15 here). A weight
+above 0.3 means a valence excitation (π\* if the excited orbital has
+b~1~ symmetry, σ\* otherwise); a smaller one means a Rydberg state.
+
+```{r}
+#| label: h2co-labels
+symm <- pyscf_import("symm")
+eom_mod <- pyscf_import("cc.eom_rccsd")
+
+orbital_names <- function(mf) {
+  mol <- mf$mol
+  irr <- unlist(symm$label_orb_symm(mol, mol$irrep_name, mol$symm_orb, mf$mo_coeff))
+  C <- mf$mo_coeff; nocc <- sum(mf$mo_occ > 0)
+  r1 <- mol$intor("int1e_r"); r2 <- mol$intor("int1e_r2")      # <r_k> (3 x n x n) and <r^2>
+  spread <- sapply(seq_len(ncol(C)), function(k) {
+    ck <- C[, k]
+    m <- sapply(1:3, function(q) sum(ck * (r1[q, , ] %*% ck)))
+    sum(ck * (r2 %*% ck)) - sum(m^2)                           # <r^2> - |<r>|^2, bohr^2
+  })
+  name <- rep("σ", nocc)
+  occ <- seq_len(nocc)
+  name[occ[irr[occ] == "B1"]] <- "π"                          # occupied b1: the C=O pi orbital
+  name[nocc] <- "n"                                           # HOMO: oxygen lone pair (b2)
+  data.frame(orbital = seq_len(ncol(C)), irrep = irr,
+             name = c(name, rep("", ncol(C) - nocc)),
+             energy_Eh = mf$mo_energy, spread_bohr2 = spread)
+}
+
+# Projector onto the minimal valence basis (MINAO), in the virtual MO basis:
+# W[a, b] = <a| P_minao |b>, so that x W x^T is the valence weight of x
+valence_projector <- function(mf) {
+  mol <- mf$mol
+  xyz <- mol$atom_coords()                                  # bohr, as PySCF oriented it
+  sym <- sapply(seq_len(mol$natm) - 1L, function(k) mol$atom_symbol(k))
+  real <- sapply(seq_len(mol$natm) - 1L, function(k) mol$atom_charge(k)) > 0   # skip ghost atoms
+  xyz <- xyz[real, , drop = FALSE]; sym <- sym[real]
+  mol_min <- gto_M(atom = paste(sprintf("%s %.10f %.10f %.10f", sym, xyz[, 1], xyz[, 2], xyz[, 3]),
+                                collapse = "; "),
+                   unit = "Bohr", basis = "minao", verbose = 0)
+  Sx <- pyscf_import("gto")$intor_cross("int1e_ovlp", mol, mol_min)
+  Cv <- mf$mo_coeff[, mf$mo_occ == 0]
+  P  <- Sx %*% solve(mol_min$intor("int1e_ovlp"), t(Sx))
+  t(Cv) %*% P %*% Cv
+}
+
+label_state <- function(x, orb, mol, nocc, W) {        # x: nocc x nvir amplitudes
+  k <- which(abs(x) == max(abs(x)), arr.ind = TRUE)[1, ]
+  i <- k[[1]]; a <- nocc + k[[2]]
+  ids <- unlist(mol$irrep_id); names(ids) <- unlist(mol$irrep_name)
+  sym <- symm$irrep_id2name("C2v", bitwXor(ids[[orb$irrep[i]]], ids[[orb$irrep[a]]]))
+  w_val <- sum((x %*% W) * x) / sum(x^2)                # valence weight of the excited electron
+  particle <- if (w_val < 0.3) "Ryd" else if (orb$irrep[a] == "B1") "π*" else "σ*"
+  c(symmetry = sym, character = sprintf("%s→%s", orb$name[i], particle),
+    excitation = sprintf("%d→%d", i, a), valence_weight = sprintf("%.2f", w_val))
+}
+```
+
+`h2co_states()` runs CIS and TDHF (singlets with oscillator strengths,
+and triplets) and EOM-CCSD (singlets and triplets) in one basis, and
+returns one table:
+
+```{r}
+#| label: h2co-states
+h2co_states <- function(basis, n_singlet = 10L, n_triplet = 6L) {
+  mol <- gto_M(atom = h2co, basis = basis, symmetry = TRUE, verbose = 0)
+  mf <- scf_RHF(mol); mf$conv_tol <- 1e-10; mf$kernel()
+  orb <- orbital_names(mf); nocc <- sum(mf$mo_occ > 0)
+  W <- valence_projector(mf)
+  rows <- list(); keep <- list()
+  for (method in c("CIS", "TDHF")) for (spin in c("singlet", "triplet")) {
+    td <- if (method == "CIS") mf$TDA() else mf$TDHF()
+    td$singlet <- spin == "singlet"
+    td$nstates <- if (spin == "singlet") n_singlet else n_triplet
+    td$kernel()
+    f <- if (spin == "singlet") as.vector(td$oscillator_strength()) else rep(0, length(td$e))
+    lab <- t(sapply(seq_along(td$e), function(k) label_state(td$xy[[k]][[1]], orb, mol, nocc, W)))
+    rows[[length(rows) + 1]] <- data.frame(basis, method, spin, state = seq_along(td$e), lab,
+                                           energy_Eh = as.vector(td$e), f = f)
+    keep[[paste(method, spin)]] <- td
+  }
+  mycc <- cc_CCSD(mf); mycc$kernel()
+  for (spin in c("singlet", "triplet")) {
+    eom <- if (spin == "singlet") eom_mod$EOMEESinglet(mycc) else eom_mod$EOMEETriplet(mycc)
+    res <- eom$kernel(nroots = if (spin == "singlet") n_singlet else n_triplet)
+    e <- as.vector(res[[1]]); v <- res[[2]]
+    if (is.matrix(v)) v <- lapply(seq_len(nrow(v)), function(k) v[k, ])   # one vector per state
+    lab <- t(sapply(seq_along(e), function(k)
+      label_state(eom$vector_to_amplitudes(v[[k]])[[1]], orb, mol, nocc, W)))
+    rows[[length(rows) + 1]] <- data.frame(basis, method = "EOM-CCSD", spin, state = seq_along(e),
+                                           lab, energy_Eh = e, f = NA)
+  }
+  list(states = do.call(rbind, rows), orbitals = orb, mf = mf, td = keep)
+}
+t_h2co <- system.time({
+  ex_dz  <- h2co_states("cc-pvdz")
+  ex_adz <- h2co_states("aug-cc-pvdz")
+})[["elapsed"]]
+c(seconds = t_h2co)
+```
+
+```{r}
+#| label: tbl-h2co-orbitals
+#| tbl-cap: "Formaldehyde, RHF/cc-pVDZ: orbitals 6–12 with their C~2v~ symmetry, chemical name (occupied orbitals), energy and spatial extent ⟨r^2^⟩ − |⟨r⟩|^2^."
+knitr::kable(ex_dz$orbitals[6:12, ], digits = c(0, 0, 0, 4, 1), row.names = FALSE,
+             col.names = c("orbital", "symmetry", "name", "energy (Eh)", "spread (bohr²)"))
+```
+
+In cc-pVDZ (@tbl-h2co-orbitals), orbital 7 is π (b~1~), 8 is n (b~2~, the HOMO) and 9 is the
+LUMO π\* (b~1~), all compact (spreads of a few bohr²). In aug-cc-pVDZ the
+lowest virtuals are diffuse (spreads of 20-60 bohr²) and π\* is mixed
+into two of them, which is why the valence weight is used for naming.
+
+## The orbitals and the n→π\* excitation
+
+@fig-h2co-view shows n, π and π\* in cc-pVDZ, and two densities of the lowest
+singlet state (CIS, n→π\*). The **difference density** (excited minus
+ground state) shows where the electron comes from (blue) and where it
+goes (red). The **transition density** $\varphi_n\varphi_{\pi^*}$ is the
+quantity whose dipole moment gives the transition dipole: it is
+antisymmetric under both mirror planes, so its dipole vanishes and the
+transition is dark.
+
+```{r}
+#| label: fig-h2co-view
+#| fig-cap: "Formaldehyde, cc-pVDZ: the orbitals n, π and π* (isovalue 0.06), and the CIS difference density and transition density of the n→π* state (isovalue 0.004). Use the buttons to switch."
+mf_f  <- ex_dz$mf
+cis_f <- ex_dz$td[["CIS singlet"]]
+NGLVieweR_mole(mf_f) |>
+  addOrbital(mf_f, 8, isolevel = 0.06, nx = 40, ny = 40, nz = 40, name = "n") |>
+  addOrbital(mf_f, 7, isolevel = 0.06, nx = 40, ny = 40, nz = 40, name = "pi",
+             color = c("#1b9e77", "#d95f02")) |>
+  addOrbital(mf_f, 9, isolevel = 0.06, nx = 40, ny = 40, nz = 40, name = "pi*",
+             color = c("#7570b3", "#e6ab02")) |>
+  addExcitationDensity(cis_f, state = 1, type = "difference", isolevel = 0.004,
+                       color = c("red", "blue"), nx = 40, ny = 40, nz = 40, name = "difference") |>
+  addExcitationDensity(cis_f, state = 1, type = "transition", isolevel = 0.004,
+                       color = c("#2166ac", "#b2182b"), nx = 40, ny = 40, nz = 40, name = "transition") |>
+  addVisibilityToggle("n", names = "n") |>
+  addVisibilityToggle("π", names = "pi", visible = FALSE) |>
+  addVisibilityToggle("π*", names = "pi*", visible = FALSE) |>
+  addVisibilityToggle("Δρ n→π*", names = "difference", visible = FALSE) |>
+  addVisibilityToggle("transition density", names = "transition", visible = FALSE)
+```
+
+The difference density takes electron density out of the in-plane oxygen
+lone pair and puts it into the out-of-plane π\* orbital, which has more
+weight on carbon: the n→π\* state is less polar than the ground state.
+
+## The states
+
+The ten lowest singlet states in aug-cc-pVDZ from EOM-CCSD
+(@tbl-h2co-eom) and from TDHF, with oscillator strengths
+(@tbl-h2co-tdhf):
+
+```{r}
+#| label: h2co-table
+st <- ex_adz$states
+show <- function(meth, sp) {
+  d <- st[st$method == meth & st$spin == sp,
+          c("state", "symmetry", "character", "excitation", "valence_weight", "energy_Eh", "f")]
+  if (meth == "EOM-CCSD") d$f <- NULL
+  d
+}
+```
+
+```{r}
+#| label: tbl-h2co-eom
+#| tbl-cap: "Formaldehyde, EOM-CCSD singlet states in aug-cc-pVDZ: symmetry, character, dominant excitation, valence weight of the excited electron and excitation energy (Eh)."
+knitr::kable(show("EOM-CCSD", "singlet"), digits = 4, row.names = FALSE)
+```
+
+```{r}
+#| label: tbl-h2co-tdhf
+#| tbl-cap: "Formaldehyde, TDHF singlet states in aug-cc-pVDZ, with oscillator strengths f."
+knitr::kable(show("TDHF", "singlet"), digits = 4, row.names = FALSE)
+```
+
+The lowest singlet is the dark 1A~2~ n→π\* state in every method. Above it
+come several n→Rydberg states, and the valence π→π\* state lies higher,
+mixed with Rydberg states (its character in the table depends on the
+method). @tbl-h2co-selected picks the states that can be compared with
+experiment, plus the π→π\* states:
+
+```{r}
+#| label: tbl-h2co-selected
+#| tbl-cap: "Formaldehyde: selected vertical excitation energies (Eh) from CIS, TDHF and EOM-CCSD in aug-cc-pVDZ, EOM-CCSD in cc-pVDZ, and approximate experimental values (literature)."
+pick <- function(d, meth, sp, sym, char) {
+  x <- d[d$method == meth & d$spin == sp & d$symmetry == sym & grepl(char, d$character, fixed = TRUE), ]
+  if (nrow(x)) x$energy_Eh[1] else NA
+}
+targets <- data.frame(state = c("1A2 n→π*", "1B2 n→3s", "1A1 π→π*", "3A2 n→π*", "3A1 π→π*"),
+                      spin = c("singlet", "singlet", "singlet", "triplet", "triplet"),
+                      sym  = c("A2", "B2", "A1", "A2", "A1"),
+                      char = c("n→π*", "n→Ryd", "π→π*", "n→π*", "π→π*"))
+sel <- function(d) sapply(c("CIS", "TDHF", "EOM-CCSD"), function(m)
+  mapply(function(sp, sy, ch) pick(d, m, sp, sy, ch), targets$spin, targets$sym, targets$char))
+sel_adz <- sel(ex_adz$states)
+sel_dz  <- sel(ex_dz$states)
+tab7 <- data.frame(state = targets$state, sel_adz,
+                   EOM_CCSD_ccpVDZ = sel_dz[, "EOM-CCSD"], check.names = FALSE)
+tab7$experiment_Eh <- h2co_exp_eV[tab7$state] / hartree_eV
+tab7$experiment <- ifelse(is.na(h2co_exp_eV[tab7$state]), "",
+                          sprintf("%.2f eV", h2co_exp_eV[tab7$state]))
+knitr::kable(tab7, digits = 4, row.names = FALSE)
+```
+
+- **n→π\***: CIS is too high by
+  `r sprintf("%.0f", 1000 * (tab7[1, "CIS"] - tab7$experiment_Eh[1]))` mEh,
+  as expected for a method without correlation; TDHF is a little lower,
+  and EOM-CCSD is within
+  `r sprintf("%.0f", abs(1000 * (tab7[1, "EOM-CCSD"] - tab7$experiment_Eh[1])))` mEh of the
+  experimental value. The state hardly depends on diffuse functions
+  (compare the cc-pVDZ column): it is a compact valence state.
+- **n→3s Rydberg**: with diffuse functions EOM-CCSD is within
+  `r sprintf("%.0f", abs(1000 * (tab7[2, "EOM-CCSD"] - tab7$experiment_Eh[2])))` mEh
+  of experiment. Without them (cc-pVDZ) there is no Rydberg orbital to
+  go to, and the state is missing from the low-lying spectrum altogether:
+  Rydberg states need diffuse basis functions.
+- **Triplets**: the 3A~2~ n→π\* state lies below its singlet, as Hund's
+  rule suggests (exchange stabilises the triplet). For the π→π\* triplet
+  TDHF gives far too low a value,
+  `r sprintf("%.4f", tab7[5, "TDHF"])` Eh against
+  `r sprintf("%.4f", tab7[5, "EOM-CCSD"])` Eh from EOM-CCSD. This is a known
+  failure: the RHF ground state of a double bond is close to a *triplet
+  instability* (a UHF solution of lower energy nearly exists), and TDHF,
+  which is the stability analysis of HF in another form, then collapses
+  the triplet excitation energy towards zero. CIS does not have this
+  problem.
+
+## The absorption spectrum
+
+An absorption spectrum shows how strongly light is absorbed as a function
+of its energy (or wavelength, $\lambda = hc/E$; in these units
+$\lambda/\text{nm} = 45.563/(E/\text{Eh})$, so 0.15 Eh is about 300 nm). A
+calculation gives a list of excited states, each with a *vertical*
+excitation energy (at the ground-state geometry) and an oscillator
+strength $f$. These are drawn as **sticks**: one line per state, at its
+energy, with height $f$. A real band is not a line: the molecule also
+starts to vibrate (a vibrational progression), it rotates, and the
+spectrometer has a finite resolution. The usual way to mimic this is to
+**broaden** each stick with a Gaussian of chosen width, here 0.15 eV
+(0.0055 Eh) full width at half maximum, and add them up. The width is a
+choice for display, not a result of the calculation, and the broadened
+curve has the height of $f$ only for isolated sticks.
+
+What to look for when comparing with an observed spectrum:
+
+- **Positions.** The calculated energies are vertical; observed bands are
+  given by their maximum or by their electronic origin (0-0 band). The two
+  differ by up to a few tenths of an eV when the excited-state geometry
+  differs from the ground-state one (as for n→π\*, where the molecule
+  becomes pyramidal), and very little for Rydberg states, whose geometry
+  is close to that of the cation.
+- **Intensities.** $f$ decides which bands are seen. Symmetry-forbidden
+  states ($f = 0$) can still appear weakly when vibrations lower the
+  symmetry (*vibronic* or Herzberg-Teller intensity), which is the case
+  for the n→π\* band of formaldehyde. CIS and TDHF give somewhat
+  different $f$ values for the same state, because TDHF includes the
+  ground-state response (the $\mathbf{B}$ matrix).
+- **Completeness.** Each electronic state gives one stick, and a basis
+  set can only describe as many states as it has suitable functions.
+  aug-cc-pVDZ has one set of diffuse functions, enough for the lowest
+  Rydberg states (3s, 3p) but not for the higher members of the Rydberg
+  series (3d, 4s, 4p, ...), which crowd together below the ionisation
+  energy (10.87 eV, 0.400 Eh). In aug-cc-pVDZ only 11 singlet states lie
+  below 12 eV. Above the ionisation energy the real spectrum is a
+  continuum, and the discrete states that a finite basis gives there are
+  a coarse, basis-dependent imitation of it.
+- **Vibrational structure.** The observed spectrum has many more spikes
+  than any list of electronic states: each electronic band is a
+  progression of sharp vibronic bands (the n→π\* band of formaldehyde
+  alone has dozens), and each of those has rotational structure.
+  Computing them needs the vibrational levels of both states
+  (Franck-Condon factors), which is beyond this example.
+
+To describe the Rydberg series, the spectrum below uses aug-cc-pVDZ plus
+a set of very diffuse **Rydberg functions** (even-tempered s, p and d
+Gaussians with exponents down to 0.001 bohr^-2^) on a ghost atom, a
+centre without nucleus or electrons, at the middle of the C=O bond. This
+is the usual way to add Rydberg functions: one centre is enough because a
+Rydberg orbital is much larger than the molecule. With this basis (95
+functions) CIS and TDHF are computed for 60 states and EOM-CCSD for 20.
+EOM-CCSD takes about a minute here, so the chunk is cached; it returns
+plain data (energies, oscillator strengths, labels):
+
+```{r}
+#| label: h2co-rydberg
+#| cache: true
+#| cache.extra: !expr if (full_vignette) c(deparse(label_state), deparse(orbital_names), deparse(valence_projector))
+# Even-tempered diffuse s, p and d functions for a ghost atom "X"
+ryd_basis <- c(lapply(c(0.0219, 0.0080, 0.0029, 0.0011), function(a) list(0L, c(a, 1))),
+               lapply(c(0.0170, 0.0062, 0.0023, 0.0009), function(a) list(1L, c(a, 1))),
+               lapply(c(0.0150, 0.0055, 0.0020),         function(a) list(2L, c(a, 1))))
+t_ryd <- system.time(out_ryd <- local({     # keep PySCF objects local: only data is cached
+  mol_r <- gto_M(atom = paste(h2co, "X 0 0 0.6", sep = "; "), symmetry = TRUE, verbose = 0,
+                 basis = list(C = "aug-cc-pvdz", O = "aug-cc-pvdz", H = "aug-cc-pvdz", X = ryd_basis))
+  mf_r <- scf_RHF(mol_r); mf_r$conv_tol <- 1e-9; mf_r$kernel()
+  orb_r <- orbital_names(mf_r); nocc_r <- sum(mf_r$mo_occ > 0); W_r <- valence_projector(mf_r)
+  ryd <- list()
+  for (method in c("CIS", "TDHF")) {
+    td <- if (method == "CIS") mf_r$TDA() else mf_r$TDHF()
+    td$nstates <- 60L; td$kernel()
+    lab <- t(sapply(seq_along(td$e), function(k) label_state(td$xy[[k]][[1]], orb_r, mol_r, nocc_r, W_r)))
+    ryd[[method]] <- data.frame(method, lab, energy = as.vector(td$e),
+                                f = as.vector(td$oscillator_strength()))
+  }
+  cc_r <- cc_CCSD(mf_r, frozen = 2L); cc_r$kernel()            # C 1s and O 1s frozen
+  eom_r <- eom_mod$EOMEESinglet(cc_r)
+  res <- eom_r$kernel(nroots = 20L)
+  v <- res[[2]]; if (is.matrix(v)) v <- lapply(seq_len(nrow(v)), function(k) v[k, ])
+  lab <- t(sapply(seq_along(v), function(k) {
+    r1 <- eom_r$vector_to_amplitudes(v[[k]])[[1]]          # rows: non-frozen occupied orbitals
+    r1 <- rbind(matrix(0, 2, ncol(r1)), r1)                 # add the two frozen core rows back
+    label_state(r1, orb_r, mol_r, nocc_r, W_r)
+  }))
+  ryd[["EOM-CCSD"]] <- data.frame(method = "EOM-CCSD", lab, energy = as.vector(res[[1]]), f = NA)
+  ryd <- do.call(rbind, ryd)
+  rownames(ryd) <- NULL
+  list(ryd = ryd, functions = mol_r$nao)
+}))[["elapsed"]]
+ryd <- out_ryd$ryd
+c(functions = out_ryd$functions, seconds = t_ryd)
+table(method = ryd$method, below_12_eV = ryd$energy < 12 / hartree_eV)
+```
+
+@fig-h2co-spectrum shows the broadened CIS and TDHF spectra in this basis with
+their sticks, and the EOM-CCSD singlet states as ticks at the bottom
+(PySCF does not compute EOM-CCSD oscillator strengths here). The bottom
+axis is the energy in Eh, the top axis the corresponding wavelength in nm.
+The grey bands and dotted lines mark the **observed** spectrum (literature
+positions): the weak, highly structured n→π\* band between 240 and
+380 nm, the sharp n→3s Rydberg band at 175.0 nm, the two n→3p bands at
+155.6 and 152.5 nm, the broad continuum that starts below about 157 nm, and
+the first ionisation energy.
+
+```{r}
+#| label: fig-h2co-spectrum
+#| fig-height: 4.6
+#| fig-cap: "Formaldehyde, aug-cc-pVDZ + Rydberg functions: CIS and TDHF absorption spectra (lines, 0.15 eV FWHM Gaussians) and sticks, EOM-CCSD singlet states (ticks at the bottom), and the observed bands (grey, literature positions). Bottom axis energy, top axis wavelength; dark (A₂) states have f = 0."
+nm_per_Eh <- 45.56335                                  # lambda (nm) = 45.56335 / E (Eh)
+# Observed bands (literature): wavelength in nm
+obs_lines <- data.frame(nm = c(175.0, 155.6, 152.5),
+                        label = c("n→3s (¹B₂)", "n→3p (¹A₁)", "n→3p (¹B₂)"))
+obs_lines$E <- nm_per_Eh / obs_lines$nm
+E_npi_band <- nm_per_Eh / c(380, 240)                  # weak n→π* band, 240-380 nm
+E_continuum <- nm_per_Eh / 157                         # broad continuum below ~157 nm
+E_IE <- 10.87 / hartree_eV                             # first ionisation energy
+
+spec_cols <- c(CIS = "#d95f02", TDHF = "#2166ac")
+specs <- lapply(names(spec_cols), function(m) {
+  x <- ryd[ryd$method == m, ]
+  td_spectrum(data.frame(energy = x$energy, f = x$f, label = paste(x$symmetry, x$character)),
+              fwhm = 0.15, range = c(3, 12), unit = "Eh")
+})
+names(specs) <- names(spec_cols)
+eom_s <- ryd[ryd$method == "EOM-CCSD", ]
+plot_spectrum(specs, colors = c(spec_cols, "EOM-CCSD states" = "#1b9e77"),
+              reference = data.frame(value = c(obs_lines$E, E_IE),
+                                     label = c(obs_lines$label, "ionisation 10.87 eV"),
+                                     linetype = c("dotted", "dotted", "dotted", "dashed")),
+              states = data.frame(value = eom_s$energy, series = "EOM-CCSD states",
+                                  label = paste(eom_s$symmetry, eom_s$character)),
+              bands = data.frame(from = c(E_npi_band[1], E_continuum),
+                                 to = c(E_npi_band[2], 12 / hartree_eV),
+                                 label = c("observed n→π* band (weak)", "observed continuum")),
+              wavelength_axis = TRUE)
+```
+
+The lowest EOM-CCSD states in this basis are listed in @tbl-h2co-rydberg,
+to be read next to the observed band positions:
+
+```{r}
+#| label: tbl-h2co-rydberg
+#| tbl-cap: "Formaldehyde, EOM-CCSD singlet states below the first ionisation energy in aug-cc-pVDZ plus Rydberg functions: symmetry, character, valence weight, energy and wavelength."
+eom_tab <- eom_s[eom_s$energy < E_IE, c("symmetry", "character", "valence_weight", "energy")]
+eom_tab$nm <- nm_per_Eh / eom_tab$energy
+knitr::kable(eom_tab, digits = c(0, 0, 0, 4, 1), row.names = FALSE,
+             col.names = c("symmetry", "character", "valence weight", "energy (Eh)", "λ (nm)"))
+```
+
+How the calculations compare with the observed spectrum:
+
+- The computed n→π\* state (EOM-CCSD
+  `r sprintf("%.0f", nm_per_Eh / eom_s$energy[1])` nm) lies inside the
+  observed near-UV band, which is weak because the transition is
+  symmetry-forbidden and borrows its intensity from vibrations; the
+  calculations, at the symmetric geometry, give $f = 0$.
+- The first allowed band is the n→3s Rydberg transition. EOM-CCSD places
+  it at `r sprintf("%.1f", nm_per_Eh / eom_s$energy[eom_s$symmetry == "B2" & eom_s$character == "n→Ryd"][1])` nm,
+  close to the observed 175.0 nm. The next two Rydberg states correspond
+  to the observed n→3p bands: the A~1~ state at
+  `r sprintf("%.1f", nm_per_Eh / eom_s$energy[eom_s$symmetry == "A1" & eom_s$character == "n→Ryd"][1])` nm
+  matches the observed 155.6 nm band, while the B~2~ state at
+  `r sprintf("%.1f", nm_per_Eh / eom_s$energy[eom_s$symmetry == "B2" & eom_s$character == "n→Ryd"][2])` nm
+  lies on the other side of it (observed 152.5 nm), so the order of the two
+  3p states is reversed; a larger basis and triple excitations would be
+  needed to settle them. CIS and TDHF put
+  n→3s at
+  `r sprintf("%.0f", nm_per_Eh / ryd$energy[ryd$method == "CIS" & ryd$symmetry == "B2" & ryd$character == "n→Ryd"][1])`
+  and
+  `r sprintf("%.0f", nm_per_Eh / ryd$energy[ryd$method == "TDHF" & ryd$symmetry == "B2" & ryd$character == "n→Ryd"][1])`
+  nm, too high in energy (too short in wavelength), the typical error of
+  methods without correlation for Rydberg states.
+- With the extra diffuse functions there are many more states, most of
+  them n→Rydberg (3d, 4s, 4p, ...), crowding together towards the
+  ionisation energy, as the Rydberg series do in the observed spectrum.
+  The states above the ionisation energy (right of the dashed line)
+  imitate the continuum and change with the basis.
+- The strong CIS and TDHF peaks around 0.33-0.36 Eh (125-140 nm) contain
+  the valence π→π\* excitation, mixed with Rydberg states (see the hover
+  labels). In the observed spectrum the π→π\* state is likewise spread
+  over many bands above about 8.2 eV (150 nm).
+- Even with all these states, the calculation gives one stick per
+  electronic state; the observed spectrum is richer still, because every
+  electronic band carries its own vibrational (and rotational) structure.
+
+**Summary of the example.** The lowest excited state of formaldehyde is
+the dark ¹A~2~ n→π\* state (@fig-h2co-view): EOM-CCSD places it at
+`r sprintf("%.4f", tab7[1, "EOM-CCSD"])` Eh against the experimental
+`r sprintf("%.4f", tab7$experiment_Eh[1])` Eh, while CIS is
+`r sprintf("%.0f", 1000 * (tab7[1, "CIS"] - tab7$experiment_Eh[1]))` mEh
+too high (@tbl-h2co-selected). The n→3s Rydberg state needs diffuse
+functions; with them EOM-CCSD comes within
+`r sprintf("%.0f", abs(1000 * (tab7[2, "EOM-CCSD"] - tab7$experiment_Eh[2])))` mEh
+of experiment. TDHF collapses the π→π\* triplet to
+`r sprintf("%.4f", tab7[5, "TDHF"])` Eh (EOM-CCSD
+`r sprintf("%.4f", tab7[5, "EOM-CCSD"])` Eh), a sign of the near triplet
+instability of RHF. With extra Rydberg functions the computed spectrum
+gains the Rydberg series (@fig-h2co-spectrum, @tbl-h2co-rydberg), and
+EOM-CCSD puts n→3s at
+`r sprintf("%.1f", nm_per_Eh / eom_s$energy[eom_s$symmetry == "B2" & eom_s$character == "n→Ryd"][1])` nm
+against the observed 175.0 nm.

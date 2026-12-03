@@ -1,0 +1,631 @@
+---
+title: "Proteins: dynamics, comparison, binding sites and a ligand in its pocket"
+subtitle: "Streptavidin and biotin, from the database entry to DFT in the protein pocket, with Ouroboros, RPySCF and plotly"
+format:
+  html:
+    toc: false
+    number-sections: true
+    code-overflow: wrap
+    embed-resources: true
+    fig-width: 7
+    fig-height: 3.94
+    include-in-header:
+      - file: _page_tools.html
+      - text: |
+          <style>
+          div.sourceCode { font-size: 0.86em; background: #f3f6fa;
+                           border-left: 3px solid #2166ac; padding: 0.4em 0.8em; }
+          .cell-output pre { background: #fffaf0; border-left: 3px solid #e6ab02;
+                             padding: 0.4em 0.8em; font-size: 0.86em; }
+          .cell-output-display { margin-bottom: 1.5em; }
+          .cell-output-display .html-widget { max-width: 672px; }
+          /* Tables in the style of scientific journals (booktabs): a thick
+             rule above the header, a thin rule below it, a thick rule at
+             the end; no vertical lines, row borders or striping. */
+          main table, main table.table {
+            width: auto; margin: 0.4em 0 1.2em 0; border-collapse: collapse;
+            border-top: 2px solid #222; border-bottom: 2px solid #222;
+            font-size: 0.88em; font-variant-numeric: tabular-nums lining-nums;
+            --bs-table-striped-bg: transparent; --bs-table-accent-bg: transparent;
+            --bs-table-bg: transparent; }
+          main table > :not(caption) > * > * {
+            border: none !important; box-shadow: none !important;
+            background: transparent !important; padding: 0.22em 0.9em; }
+          main table > :not(:first-child) { border-top: none !important; }
+          main table thead th, main table thead td {
+            border-bottom: 1px solid #222 !important; font-weight: 600;
+            vertical-align: bottom; }
+          main table caption, .quarto-float-caption.quarto-float-tbl {
+            text-align: left; }
+          /* glossary terms: the explanation (data-tip) is shown at once on
+             hover or keyboard focus, in a box with a larger font than the
+             text (the browser's own title tooltips come late and small) */
+          span.term { position: relative; border-bottom: 1px dotted #5a6b80;
+                      cursor: help; }
+          span.term:hover::after, span.term:focus::after {
+            content: attr(data-tip); position: absolute; left: 0; top: 1.6em;
+            z-index: 1000; width: max-content; max-width: min(28em, 80vw);
+            padding: 0.55em 0.8em; background: #fffdf4; color: #1a1a1a;
+            border: 1px solid #c8b56e; border-radius: 5px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+            font-size: 1.12rem; font-weight: 400; font-style: normal;
+            line-height: 1.45; white-space: normal; text-align: left;
+            pointer-events: none; }
+          </style>
+crossref:
+  chapters: true
+language:
+  crossref-ch-prefix: Section
+execute:
+  echo: true
+  warning: false
+  message: false
+vignette: >
+  %\VignetteIndexEntry{Proteins: dynamics, comparison, binding sites and a ligand in its pocket}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r}
+#| label: vignette-mode
+#| include: false
+source("_vignette_mode.R")   # full page or text and code only; see that file
+```
+
+```{r}
+#| label: vignette-note
+#| echo: false
+#| results: asis
+vignette_note()
+```
+
+<!--
+Render from this folder with `quarto render proteins.qmd`, or with the
+Render button in RStudio. Needs Ouroboros, RPySCF (with a Python that has
+PySCF and OpenMM; set RETICULATE_PYTHON if it is not found), knitr,
+rmarkdown, ggplot2 and plotly. The structures are downloaded from the RCSB
+PDB and the AlphaFold DB; without a network connection the copies in the
+package are used. The page takes about 2 minutes to render (the two DFT
+calculations about 1 minute; PySCF objects cannot be cached by knitr, so
+nothing is cached). In the package, this page is a vignette that shows
+only the text and the code (see _vignette_mode.R).
+-->
+
+The companion pages treat small molecules. A protein has thousands of
+atoms: too many for quantum chemistry as a whole, but its structure, its
+motions and the pocket where a ligand binds can still be studied with
+simple models, and a small part of it, the ligand, with DFT in the field of
+the rest. This page follows one protein through these steps:
+**streptavidin**, a bacterial protein that binds the vitamin **biotin**
+more strongly than almost any other non-covalent pair (dissociation
+constant about 10⁻¹⁴ M).
+
+1. [Finding and downloading structures](#sec-import): UniProt, the RCSB
+   PDB and the AlphaFold DB.
+2. [Motions from an elastic network](#sec-anm): which parts of the
+   protein move most, compared with the crystallographic B-factors.
+3. [Experiment and prediction](#sec-compare): the crystal structure and
+   the AlphaFold model superposed.
+4. [The binding site](#sec-site): the residues around biotin, with
+   hydrogens added and the cut bonds capped, ready for quantum chemistry.
+5. [The protein as point charges](#sec-charges): a force field's atomic
+   charges for everything outside the site.
+6. [Biotin in its pocket](#sec-qm): DFT on biotin in vacuum and in the
+   field of the protein: orbital energies, the electrostatic potential,
+   and why the pocket suits an anion.
+7. [Further steps](#sec-next): interaction energies per residue,
+   chromophores and excited states.
+
+The 3D views are NGLVieweR widgets: drag to rotate, scroll to zoom; in the
+galleries, click a picture to load that view. The graphs are plotly: hover
+for values, drag to zoom, double-click to reset. R code is shown in
+blue-edged blocks, its printed output in yellow-edged blocks. Terms with a
+dotted underline show a short explanation when the mouse rests on them.
+
+Units: distances in Ångström (Å), B-factors in Å², orbital energies in eV,
+electrostatic potentials in atomic units (1 a.u. = 27.211 V) or in volts.
+
+```{r}
+#| label: setup
+library(RPySCF)      # PySCF from R
+library(Ouroboros)   # structures, sites, charges, viewers and plots
+library(plotly)
+
+# Ouroboros plot functions return ggplot2 figures for papers; here, on a
+# web page, they return interactive plotly versions instead
+options(Ouroboros.interactive = TRUE)
+
+hartree_ev <- 27.211386246           # eV per Eh
+
+# Download a structure; without a network connection, read the copy that
+# comes with Ouroboros instead
+get_structure <- function(download, file) {
+  tryCatch(download, error = function(e) {
+    message("Download failed (", conditionMessage(e), "); using the copy in the package.")
+    read_structure(system.file("extdata", "proteins", file, package = "Ouroboros"))
+  })
+}
+```
+
+# Finding and downloading structures {#sec-import}
+
+[**UniProt**]{.term tabindex="0" data-tip="The Universal Protein Resource: one entry per protein sequence, with its function, organism and links to structures."}
+collects what is known about each protein sequence. `uniprot_search()`
+finds entries by name; the first hit for streptavidin is the protein of
+*Streptomyces avidinii*, accession P22629.
+
+```{r}
+#| label: uniprot
+hits <- tryCatch(uniprot_search("streptavidin", size = 3), error = function(e) NULL)
+hits
+entry <- tryCatch(uniprot_entry("P22629"), error = function(e) NULL)
+entry
+```
+
+The UniProt entry lists the experimental structures in the
+[**Protein Data Bank**]{.term tabindex="0" data-tip="The archive of experimentally determined structures of proteins and nucleic acids (X-ray crystallography, NMR, electron microscopy); one four-character ID per entry."}
+(`uniprot_pdb()`): `r if (is.null(entry)) "several hundred" else nrow(entry$pdb)`
+of them for streptavidin, most with biotin or an engineered ligand bound.
+@tbl-pdb shows those with the highest resolution.
+
+```{r}
+#| label: tbl-pdb
+#| tbl-cap: "The streptavidin structures with the highest resolution (X-ray) in the PDB, from the UniProt entry P22629."
+if (is.null(entry)) {
+  knitr::kable(data.frame(note = "UniProt could not be reached"))
+} else {
+  pdb <- uniprot_pdb(entry)
+  pdb <- pdb[pdb$method == "X-ray" & is.finite(pdb$resolution), ]
+  knitr::kable(head(pdb[order(pdb$resolution), ], 6), row.names = FALSE,
+               col.names = c("PDB ID", "method", "resolution (Å)", "chains"))
+}
+```
+
+This page uses **3RY2**, wild-type core streptavidin with biotin at 0.95 Å
+(Le Trong et al., *Acta Cryst. D* **67**, 813 (2011),
+[doi:10.1107/S0907444911027806](https://doi.org/10.1107/S0907444911027806)).
+At this resolution even many hydrogen atoms show in the electron
+density, although the PDB file, like most, contains no hydrogen atoms.
+`rcsb_structure()` downloads it from the RCSB PDB, and
+`alphafold_structure()` the model that AlphaFold predicted from the
+sequence alone (section [-@sec-compare]).
+
+```{r}
+#| label: download
+sav <- get_structure(rcsb_structure("3RY2"), "3RY2.pdb.gz")
+sav
+af <- get_structure(alphafold_structure("P22629"), "AF-P22629-F1.pdb.gz")
+af
+```
+
+`structure_atoms()` gives the atoms as a data frame, one row per atom, with
+the columns of the PDB format (@tbl-composition). The asymmetric unit of
+3RY2 holds two protein chains, A and B, each with one biotin (BTN), plus
+glycerol (GOL) and crystal water (HOH). The
+crystal contains the biologically active tetramer; the other two chains
+are copies of A and B made by the crystal symmetry.
+
+```{r}
+#| label: tbl-composition
+#| tbl-cap: "Contents of the PDB entry 3RY2 (first alternate location of each atom; the entry has no hydrogen atoms)."
+atoms <- structure_atoms(sav)
+kind <- ifelse(atoms$record == "ATOM", "protein",
+               ifelse(atoms$resname == "HOH", "water", atoms$resname))
+comp <- aggregate(list(atoms = atoms$serial),
+                  list(chain = atoms$chain, part = kind), length)
+comp$residues <- mapply(function(ch, k) {
+  sel <- atoms$chain == ch & kind == k
+  length(unique(paste(atoms$resno[sel], atoms$icode[sel])))
+}, comp$chain, comp$part)
+comp <- comp[order(comp$chain, match(comp$part, c("protein", "BTN", "GOL", "water"))), ]
+knitr::kable(comp, row.names = FALSE,
+             col.names = c("chain", "part", "atoms", "residues"))
+```
+
+# Motions from an elastic network {#sec-anm}
+
+A protein is not rigid: loops and termini move more than the core. An
+[**elastic network model**]{.term tabindex="0" data-tip="A coarse model of a protein: one bead per residue (its C-alpha atom), joined by identical springs to every bead within a cutoff distance. Its normal modes describe the large, slow motions."}
+replaces the protein by its Cα atoms, joined by identical springs to all
+neighbours within 15 Å. The normal modes of this network, as in the
+vibrations of a molecule, describe the slow, collective motions; the
+anisotropic network model (ANM; Atilgan et al., *Biophys. J.* **80**, 505
+(2001), [doi:10.1016/S0006-3495(01)76033-X](https://doi.org/10.1016/S0006-3495(01)76033-X))
+keeps their directions. No force field and no energy minimisation are
+needed: the crystal structure is the minimum by construction, and the
+calculation takes a fraction of a second.
+
+```{r}
+#| label: anm
+anm <- anm_modes(sav)
+anm
+```
+
+The mean-square fluctuation of each Cα, summed over the modes, can be
+compared with the crystallographic
+[**B-factors**]{.term tabindex="0" data-tip="Atomic displacement parameters of a crystal structure: B = 8 pi^2 <u^2>, where <u^2> is the mean-square displacement of the atom (thermal motion and disorder)."},
+which measure how much each atom is smeared out in the crystal. The
+network has one free parameter, the spring constant; `anm_modes()` fits it
+so that the predicted B-factors have the same mean as the measured ones
+(@fig-fluctuations). The correlation is
+r = `r sprintf("%.2f", anm$correlation)`: both put the largest motions at the
+chain termini and in the surface loops around residues 64-67, 98-101 and
+115-118. The loop of residues 45-52, which closes over biotin, is no more
+mobile than the rest in the crystal, where biotin holds it in place.
+
+```{r}
+#| label: fig-fluctuations
+#| fig-cap: "Cα B-factors of 3RY2 (measured) and from the anisotropic network model (scaled to the same mean), for both chains. Hover for the residue."
+#| fig-height: 4.5
+plot_fluctuations(anm)
+```
+
+The two chains are fitted together, so their contacts stiffen each other.
+For a single chain of the older streptavidin structure 1STP the
+correlation is much lower (about 0.2), because the residues at the
+missing interfaces of the tetramer look too free.
+
+@fig-structure shows the structure, its B-factors and the two slowest
+modes as animations (exaggerated: the amplitude is 3 Å; 10 frames,
+interpolated, keep the page smaller).
+
+```{r}
+#| label: fig-structure
+#| fig-cap: "Streptavidin with biotin (3RY2): the two chains, the B-factors (blue low, red high), and the two slowest normal modes of the elastic network model, animated. Click a picture to load the view."
+structure_views <- list(
+  "Chains A and B" = NGLVieweR_structure(sav),
+  "B-factors" = NGLVieweR_structure(sav, color = "bfactor"),
+  "ANM mode 1" = NGLVieweR_structure(sav, representation = NULL) |>
+    addNormalMode(anm, mode = 1, nframes = 10, interpolateType = "linear"),
+  "ANM mode 2" = NGLVieweR_structure(sav, representation = NULL) |>
+    addNormalMode(anm, mode = 2, nframes = 10, interpolateType = "linear"))
+NGLVieweR_gallery(structure_views, ncol = 4)
+```
+
+# Experiment and prediction {#sec-compare}
+
+The AlphaFold DB holds predicted structures for almost every UniProt
+sequence (Jumper et al., *Nature* **596**, 583 (2021),
+[doi:10.1038/s41586-021-03819-2](https://doi.org/10.1038/s41586-021-03819-2);
+Varadi et al., *Nucleic Acids Res.* **52**, D368 (2024),
+[doi:10.1093/nar/gkad1011](https://doi.org/10.1093/nar/gkad1011)). The model
+covers the whole precursor protein of `r nrow(anm_modes(af, n_modes = 1)$residues)`
+residues, numbered from its first residue. Streptavidin is made with a
+signal peptide (residues 1-24 of the precursor) and is trimmed at both ends
+to the stable core; 3RY2 is this core streptavidin, residues 13-139 of the
+mature protein, numbered from the first residue after the signal peptide.
+The two numberings therefore differ by 24, and the model has two tails
+that the crystal lacks: residues 1-37 and 159-183 of the precursor.
+Each residue carries the
+[**pLDDT**]{.term tabindex="0" data-tip="Predicted local distance difference test: AlphaFold's confidence in each residue, 0-100. Above 90 very high, 70-90 confident, below 50 usually disordered."}
+confidence score, stored where a PDB file has the B-factor.
+
+`align_structures()` aligns the two sequences, pairs the Cα atoms and
+superposes the model on the crystal structure with the Kabsch algorithm
+(*Acta Cryst. A* **32**, 922 (1976),
+[doi:10.1107/S0567739476001873](https://doi.org/10.1107/S0567739476001873)).
+Pairs more than twice the RMSD apart are left out and the fit is repeated,
+so that the core is superposed and floppy ends do not pull it away.
+
+```{r}
+#| label: align
+al <- align_structures(af, sav)
+al
+# mean pLDDT of the model's residues before and after the aligned part
+ca <- structure_atoms(af)
+ca <- ca[ca$atom == "CA", ]
+aligned <- range(al$residues$resno)
+tail_plddt <- c("N-terminal" = mean(ca$b[ca$resno < aligned[1]]),
+                "C-terminal" = mean(ca$b[ca$resno > aligned[2]]))
+tail_plddt
+```
+
+The core agrees to `r sprintf("%.2f", al$rmsd_core)` Å over
+`r al$n_core` residues: about the precision of a good crystal structure.
+@fig-deviation shows where the two differ. The largest distances are at
+the C-terminal end of the crystal structure (Lys134, Val133), although the
+model is very confident there (pLDDT above 95). AlphaFold is not wrong
+here: in the crystal Lys134 is the last residue of the trimmed core chain,
+free to point elsewhere, while in the model the chain continues into the
+C-terminal tail and holds these residues in its path. The
+other differences, 1-1.4 Å, are in surface loops, among them the loop
+45-52 over the biotin site, which in the crystal is closed over the ligand
+(the model is predicted from the sequence alone, without biotin).
+
+```{r}
+#| label: fig-deviation
+#| fig-cap: "Cα distance between the AlphaFold model and 3RY2 (chain A) after superposition, coloured by the model's pLDDT. Open circles: residues left out of the core fit. Hover for the residue."
+d <- al$residues
+d$label <- sprintf("%s%d<br>distance %.2f Å<br>pLDDT %.1f",
+                   paste0(substr(d$resname_ref, 1, 1), tolower(substr(d$resname_ref, 2, 3))),
+                   d$resno_ref, d$distance, d$b)
+plot_ly(d, x = ~resno_ref, y = ~distance, type = "scatter", mode = "lines+markers",
+        text = ~label, hoverinfo = "text",
+        line = list(color = "grey", width = 1),
+        marker = list(color = ~b, colorscale = list(c(0, "#FF7D45"), c(0.5, "#FFDB13"),
+                                                    c(0.75, "#65CBF3"), c(1, "#0053D6")),
+                      cmin = 50, cmax = 100, size = 7, symbol = ifelse(d$core, "circle", "circle-open"),
+                      colorbar = list(title = "pLDDT"))) |>
+  layout(xaxis = list(title = "residue number (3RY2)"),
+         yaxis = list(title = "Cα distance (Å)", type = "log"))
+```
+
+In 3D (@fig-superposition), the model is drawn as a second structure over
+the crystal structure (`addStructure()`). The first view shows only the
+part of the model that is aligned with the crystal structure (residues
+`r paste(aligned, collapse = "-")` of the precursor),
+coloured by its distance from it. The second shows the whole model
+coloured by pLDDT: the long N-terminal tail is the signal peptide and the
+stretch trimmed off in core streptavidin, predicted with low confidence
+(mean pLDDT `r sprintf("%.0f", tail_plddt["N-terminal"])`; the C-terminal tail
+`r sprintf("%.0f", tail_plddt["C-terminal"])`)
+as an extended chain. It is not a structure that AlphaFold claims, but its
+way of drawing residues it cannot place; such tails should be left out
+or treated with care.
+
+```{r}
+#| label: fig-superposition
+#| fig-cap: "The AlphaFold model of streptavidin superposed on 3RY2 (grey): the aligned part coloured by the Cα distance (white 0 Å to red 3 Å or more), and the whole model, with the tails that core streptavidin lacks, coloured by pLDDT (orange low, dark blue very high). Click a picture to load the view."
+compare_views <- list(
+  "Distance from 3RY2" = NGLVieweR_structure(sav, color = "lightgrey") |>
+    addStructure(al, color = "deviation",
+                 param = list(sele = paste(aligned, collapse = "-"))),
+  "pLDDT" = NGLVieweR_structure(sav, color = "lightgrey", param = list(opacity = 0.4)) |>
+    addStructure(al, color = "plddt"))
+NGLVieweR_gallery(compare_views, ncol = 2)
+```
+
+# The binding site {#sec-site}
+
+`binding_site()` cuts the ligand and its surroundings out of the protein:
+every residue with a heavy atom within `cutoff` of the ligand, whole.
+Quantum chemistry needs more than the crystal gives:
+
+- **Hydrogen atoms.** X-ray structures rarely have them all; they are
+  placed from the ideal geometries of the wwPDB
+  [**Chemical Component Dictionary**]{.term tabindex="0" data-tip="The wwPDB dictionary of every residue and ligand in the PDB, with atom names, bonds, charges and ideal coordinates including hydrogens."}
+  (`rcsb_chem_comp()`), and rotatable OH, SH, NH₃⁺ and CH₃ groups are
+  turned to make hydrogen bonds and avoid clashes.
+- **Protonation at pH 7.** Asp, Glu and carboxylic acids lose a proton,
+  Lys and Arg gain one; histidine is protonated on the nitrogen that faces
+  an acceptor.
+- **Caps.** Where a peptide bond to the rest of the chain is cut, a link
+  atom (here hydrogen) fills the valence, so the fragment is a closed-shell
+  molecule.
+
+```{r}
+#| label: site
+site <- binding_site(sav, "BTN", cutoff = 4)
+site
+```
+
+The site has `r nrow(site)` atoms, `r length(unique(attr(site, "residues")$resno))`
+residues around biotin and a net charge of `r attr(site, "charge")`:
+biotin's carboxylate and Asp128 (@tbl-site).
+
+```{r}
+#| label: tbl-site
+#| tbl-cap: "Residues of the biotin site in 3RY2 (heavy atom within 4 Å of biotin): shortest heavy-atom distance to biotin and charge at pH 7."
+r <- attr(site, "residues")
+knitr::kable(data.frame(residue = paste0(substr(r$resname, 1, 1), tolower(substr(r$resname, 2, 3)),
+                                         r$resno),
+                        chain = r$chain, distance = r$distance, charge = r$charge),
+             col.names = c("residue", "chain", "distance (Å)", "charge"), digits = 2)
+```
+
+Biotin's ureido oxygen accepts hydrogen bonds from Asn23, Ser27 and
+Tyr43; its ureido NH groups donate to Ser45 and Asp128; the carboxylate
+accepts from the backbone NH of Asn49 and from Ser88; the sulfur sits
+next to Thr90; and the tryptophans 79, 92 and 108 wrap the ring system (in the tetramer
+also Trp120 of the neighbouring subunit, which the asymmetric unit lacks;
+section [-@sec-next]).
+@fig-site shows the site in the protein with these contacts, and the cut-out
+cluster with all hydrogens and caps.
+
+```{r}
+#| label: fig-site
+#| fig-cap: "The biotin site of 3RY2: in the protein, with hydrogen bonds (dashed) and residue labels, and as the cluster that quantum chemistry would use (hydrogens added, cut bonds capped with H). Click a picture to load the view."
+site_views <- list(
+  "In the protein" = NGLVieweR_structure(sav, color = "lightgrey", param = list(opacity = 0.5)) |>
+    addBindingSite(site),
+  "Cluster for quantum chemistry" = NGLVieweR_mole(site))
+NGLVieweR_gallery(site_views, ncol = 2)
+```
+
+The cluster can be written as an SDF file with bond orders and charges
+(`write_sdf(site, "site.sdf")`) for other programs.
+
+# The protein as point charges {#sec-charges}
+
+The rest of the protein acts on the site mainly through its electric
+field. `protein_charges()` gives each atom outside the site its partial
+charge from the Amber ff14SB force field (Maier et al., *J. Chem. Theory
+Comput.* **11**, 3696 (2015),
+[doi:10.1021/acs.jctc.5b00255](https://doi.org/10.1021/acs.jctc.5b00255)),
+read from the force-field files of OpenMM (Eastman et al., *J. Phys. Chem.
+B* **128**, 109 (2024),
+[doi:10.1021/acs.jpcb.3c06662](https://doi.org/10.1021/acs.jpcb.3c06662)).
+Far from the site the hydrogens are folded into their heavy atoms
+(united atoms); within 6 Å of the site the hydrogens are placed and
+carry their own charges, because the N-H and O-H dipoles that donate
+hydrogen bonds to the site would otherwise be lost. Residues cut by the
+site keep integer charges.
+
+```{r}
+#| label: charges
+mm <- protein_charges(sav, exclude = site)
+c(point_charges = nrow(mm), total_charge = round(sum(mm$charge), 3))
+```
+
+Glycerol and the second biotin (chain B) have no force-field charges and
+are left out, as the message says. The second biotin's carboxylate is
+`r sprintf("%.0f", min(sqrt(colSums((t(as.matrix(atoms[atoms$resname == "BTN" & atoms$chain == "B", c("x", "y", "z")])) - colMeans(site[site$resname == "BTN", c("x", "y", "z")]))^2))))`
+Å away.
+
+# Biotin in its pocket {#sec-qm}
+
+## Two calculations
+
+Biotin is taken from the site as its own fragment (`site_fragments()`):
+31 atoms with the carboxylate deprotonated, charge −1. B3LYP/def2-SVP
+with density fitting, once in vacuum and once with the protein's point
+charges added to the one-electron Hamiltonian (`qmmm_mm_charge()`, a
+simple
+[**electrostatic embedding**]{.term tabindex="0" data-tip="QM/MM in which the point charges of the environment enter the Hamiltonian of the QM region, so that its electrons are polarised by them."}).
+Each takes about half a minute.
+
+```{r}
+#| label: scf
+biotin <- site_fragments(site)$ligand
+mol <- gto_M(atom = as_atom(biotin), basis = "def2-svp",
+             charge = attr(biotin, "charge"), verbose = 0L)
+biotin_scf <- function(charges = NULL) {
+  mf <- dft_RKS(mol)
+  mf$xc <- "b3lyp"
+  mf <- mf$density_fit()
+  if (!is.null(charges)) {
+    mf <- qmmm_mm_charge(mf, as.matrix(charges[c("x", "y", "z")]), charges$charge,
+                         unit = "Angstrom")
+  }
+  invisible(mf$kernel())
+  mf
+}
+mf_vac <- biotin_scf()
+mf_pocket <- biotin_scf(mm)
+c(basis_functions = mol$nao_nr(), vacuum = mf_vac$e_tot, pocket = mf_pocket$e_tot)
+```
+
+## Orbital energies
+
+The protein lowers all of biotin's orbital energies by about 1 eV
+(@fig-mo-levels): the pocket around a bound anion is positive. In first
+order, an orbital's energy shifts by the potential energy of an electron
+in the field of the charges, −φ, averaged over the orbital. Weighting the
+potential at each atom, φ_A, by the orbital's Mulliken population on that
+atom, p_A, gives Δε ≈ −Σ p_A φ_A from the vacuum orbitals alone.
+
+```{r}
+#| label: fig-mo-levels
+#| fig-cap: "Orbital energies of biotin (B3LYP/def2-SVP) in vacuum and in the field of the protein's point charges. Hover for the energies."
+plot_mo_levels(list(vacuum = mf_vac, pocket = mf_pocket), n = 3)
+```
+
+```{r}
+#| label: shifts
+bohr <- 0.529177210903                          # Å per Bohr
+xyz <- as.matrix(biotin[c("x", "y", "z")])
+q_xyz <- as.matrix(mm[c("x", "y", "z")])
+phi <- apply(xyz, 1, function(p) sum(mm$charge / sqrt(colSums((t(q_xyz) - p)^2)))) * bohr
+S <- mol$intor_symmetric("int1e_ovlp")
+ao <- mol$aoslice_by_atom()[, 3:4]              # first and last + 1 AO of each atom
+population <- function(mf, k) {                 # Mulliken population of orbital k per atom
+  C <- mf$mo_coeff[, k]
+  v <- C * (S %*% C)
+  apply(ao, 1, function(a) sum(v[(a[1] + 1):a[2]]))
+}
+homo <- max(which(mf_vac$mo_occ > 0))
+orbitals <- c("HOMO-2" = homo - 2, "HOMO-1" = homo - 1, HOMO = homo, LUMO = homo + 1)
+shifts <- do.call(rbind, lapply(names(orbitals), function(o) {
+  k <- orbitals[[o]]
+  p <- population(mf_vac, k)
+  top <- order(-p)[1:2]
+  data.frame(orbital = o, vacuum = mf_vac$mo_energy[k] * hartree_ev,
+             pocket = mf_pocket$mo_energy[k] * hartree_ev,
+             shift = (mf_pocket$mo_energy[k] - mf_vac$mo_energy[k]) * hartree_ev,
+             predicted = -sum(p * phi) * hartree_ev,
+             atoms = paste(sprintf("%s %.0f %%", biotin$atom[top], 100 * p[top]), collapse = ", "))
+}))
+```
+
+```{r}
+#| label: tbl-shifts
+#| tbl-cap: "Frontier orbitals of biotin (B3LYP/def2-SVP): energies in vacuum and in the pocket (eV), the shift, the first-order prediction −Σ p_A φ_A from the protein's potential at the atoms, and the two atoms with the largest Mulliken populations (vacuum)."
+knitr::kable(shifts, digits = 2, row.names = FALSE,
+             col.names = c("orbital", "vacuum", "pocket", "shift", "predicted", "largest populations"))
+```
+
+The three highest occupied orbitals are the lone pairs of the carboxylate
+oxygens O11 and O12; the LUMO lies on the sulfur and the C-H bonds next
+to it. The first-order estimate reproduces the shifts to within
+`r sprintf("%.1f", max(abs(shifts$shift - shifts$predicted)))` eV; the
+rest is the polarisation of biotin's electrons by the field. The
+potential of the protein is positive on every atom of biotin, from
+`r sprintf("%.2f", min(phi) * hartree_ev)` V to
+`r sprintf("%.2f", max(phi) * hartree_ev)` V. In vacuum the HOMO of the
+anion is only `r sprintf("%.2f", -shifts$vacuum[3])` eV below zero (its
+extra electron is barely bound); in the pocket it is bound by
+`r sprintf("%.2f", -shifts$pocket[3])` eV.
+
+## Electrostatic potential
+
+@fig-potential shows this in 3D. Biotin's own electrostatic potential on
+its density surface (`addMep()`) is negative almost everywhere, most
+strongly at the carboxylate. The potential of the protein on the same
+surface (`addMep(point_charges = )`) is positive everywhere, most strongly
+around the ureido oxygen, where three hydrogen-bond donors point at it.
+The atoms of biotin coloured by the protein's potential show the same,
+with values. The last two views show the HOMO and LUMO in the pocket.
+
+```{r}
+#| label: fig-potential
+#| fig-cap: "Biotin in the streptavidin pocket (B3LYP/def2-SVP, protein as point charges). The electrostatic potential of biotin on its 0.002 e/Bohr³ density surface (red negative, blue positive); the potential of the protein on the same surface; biotin's atoms coloured by the protein's potential (V); the HOMO and the LUMO in the pocket. The site residues are drawn as sticks. Click a picture to load the view."
+in_pocket <- function() {
+  NGLVieweR_structure(sav, color = "lightgrey", param = list(opacity = 0.3)) |>
+    addBindingSite(site, contacts = FALSE, labels = FALSE)
+}
+potential_views <- list(
+  "Potential of biotin" = in_pocket() |> addMep(mf_vac, nx = 40, ny = 40, nz = 40),
+  "Potential of the protein" = in_pocket() |>
+    addMep(mf_pocket, point_charges = mm, nx = 40, ny = 40, nz = 40),
+  "Protein potential at the atoms (V)" = NGLVieweR_mole(biotin) |>
+    addAtomValues(phi * hartree_ev, palette = c("white", "#6baed6"),
+                  domain = c(0, 2), digits = 2),
+  "HOMO" = in_pocket() |> addOrbital(mf_pocket, "HOMO", nx = 40, ny = 40, nz = 40),
+  "LUMO" = in_pocket() |> addOrbital(mf_pocket, "LUMO", nx = 40, ny = 40, nz = 40))
+NGLVieweR_gallery(potential_views, ncol = 5)
+```
+
+# Further steps {#sec-next}
+
+The same building blocks lead to the next questions; these calculations
+take longer and are not run on this page.
+
+- **Interaction energies per residue.** `interaction_energies(site)`
+  computes the interaction of the ligand with each residue of the site
+  (DFT with D4 dispersion and the counterpoise correction), and
+  `plot_interactions()` and `addBindingSite(values = )` show them. Each
+  residue takes a few minutes with def2-SVP. With `cap = "CH3"` in
+  `binding_site()` the cut bonds are capped with methyl groups instead of
+  hydrogen, closer to the real backbone.
+- **Chromophores and excited states.** For a chromophore bonded into the
+  chain, such as that of the green fluorescent protein,
+  `binding_site(gfp, "CRO", cutoff = 0, cap = "CH3")` cuts out the
+  chromophore alone; TDDFT in the field of `protein_charges()` gives the
+  shift of its absorption by the protein, and `addExcitationDensity()`
+  shows where the electron goes.
+- **The biological assembly.** The asymmetric unit of 3RY2 has two of the
+  four chains, so Trp120 of the neighbouring subunit is missing from the
+  chain-A site and from the point charges.
+
+**Summary.** UniProt, the PDB and the AlphaFold DB give the sequence, the
+experimental structures and a predicted model. An elastic network model,
+computed in a fraction of a second, reproduces the pattern of the
+B-factors (r = `r sprintf("%.2f", anm$correlation)`). The AlphaFold model
+matches the crystal core to `r sprintf("%.2f", al$rmsd_core)` Å; it differs
+at the trimmed C-terminal end of the core chain and by about 1 Å in
+surface loops, and it adds the tails that core streptavidin lacks, the
+N-terminal one predicted with low confidence. `binding_site()` turns the pocket into a molecule for quantum
+chemistry, and `protein_charges()` the rest of the protein into point
+charges. DFT on biotin in this field shows a pocket whose potential is
+positive everywhere on the ligand: it lowers biotin's orbitals by about
+1 eV, almost exactly as the first-order estimate from the potential
+predicts.
+
+# Session information {.unnumbered}
+
+```{r}
+#| label: session
+cat(sprintf("PySCF %s, R %s, Ouroboros %s, RPySCF %s\n",
+            pyscf_version(), getRversion(),
+            packageVersion("Ouroboros"), packageVersion("RPySCF")))
+```

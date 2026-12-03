@@ -1,0 +1,8 @@
+atomic_orbitals         Hydrogen-like s to g orbitals and hybrid orbitals as galleries (no PySCF)
+benzene_orbitals        The pi orbitals of benzene with D6h symmetry (RPySCF)
+benzene_modes           All 30 vibrations of benzene with IR and Raman spectra (RPySCF)
+color_scales            Colour scales of the electrostatic potential of water (RPySCF)
+controls                The mouse and key controls of the viewer (RPySCF)
+crystals                Crystal structures from the COD with cohesive and lattice energies
+orbital_themes          The surface themes on the HOMO and LUMO of formaldehyde (RPySCF)
+water_orbital_gallery   The orbitals of water as a gallery (RPySCF)

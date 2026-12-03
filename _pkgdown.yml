@@ -1,0 +1,168 @@
+url: https://akihav-utu.github.io/Ouroboros/
+template:
+  bootstrap: 5
+
+reference:
+- title: Molecules
+  desc: The molecule object, conversions and file formats.
+  contents:
+  - molecule
+  - as_molecule
+  - as_molecule_pyscf
+  - guess_bonds
+  - as_atom
+  - read_sdf
+  - read_xyz
+  - write_pdb
+  - read_cube
+  - smiles_molecule
+  - read_mol2
+  - inchi_molecule
+  - internal_coordinates
+- title: Molecule library
+  desc: "The bundled molecule libraries and their galleries."
+  contents:
+  - molecule_library
+  - NGLVieweR_library
+- title: Viewer
+  desc: NGLVieweR widgets and the functions that add to them.
+  contents:
+  - NGLVieweR_mole
+  - addCube
+  - addOrbital
+  - addMep
+  - mep_domain
+  - addAtomValues
+  - ngl_material
+  - setControls
+  - addVisibilityToggle
+  - addShape
+  - addTrajectory
+  - normal_mode_frames
+  - orbitalGadget
+  - save_html_page
+  - NGLVieweR_gallery
+  - normal_mode_gallery
+  - addDipole
+  - addStyleToggle
+  - addBondOrderToggle
+  - addSignToggle
+  - addColorScaleToggle
+  - color_scale
+  - mep_colors
+- title: PySCF results
+  desc: Need 'RPySCF'.
+  contents:
+  - orbital_index
+  - orbital_cube
+  - mo_table
+  - atomic_charges
+  - harmonic_analysis
+  - geomopt_trajectory
+  - scf_history
+  - td_spectrum
+  - cubegen_orbital
+  - molden_from_scf
+  - molden_load
+  - excitation_table
+  - energy_decomposition
+  - esp_charges
+  - vibrational_intensities
+  - vib_spectrum
+  - diatomic_constants
+  - cbs_extrapolate
+- title: Plots
+  desc: Need 'ggplot2'.
+  contents:
+  - plot_mo_levels
+  - plot_scf_history
+  - plot_mo_diagram
+  - plot_geomopt_history
+  - plot_method_comparison
+  - plot_scan
+  - plot_energy_decomposition
+  - plot_jacobs_ladder
+- title: Basis sets
+  desc: "Basis-set tables, Slater and Gaussian functions; some need 'RPySCF'."
+  contents:
+  - basis_table
+  - basis_summary
+  - basis_function_cube
+  - plot_basis_exponents
+  - sto_function
+  - sto_fit
+  - radial_values
+  - plot_radial_functions
+- title: PubChem
+  contents:
+  - pubchem_cids
+  - pubchem_mole
+  - pubchem_synonyms
+- title: Crystals
+  desc: "Small-molecule crystal structures from CIF files and the COD; cells, supercells and dopants."
+  contents:
+  - read_cif
+  - NGLVieweR_crystal
+  - guess_bond_orders
+  - primitive_cell
+  - supercell
+  - scale_cell
+  - dope_crystal
+- title: Periodic calculations
+  desc: "Periodic DFT with PySCF: cells, k-points, bands, densities of states, equations of state; need 'RPySCF'."
+  contents:
+  - pyscf_cell
+  - kpath
+  - special_kpoints
+  - brillouin_zone
+  - NGLVieweR_brillouin_zone
+  - band_structure
+  - density_of_states
+  - plot_band_structure
+  - plot_dos
+  - eos_fit
+  - plot_eos
+  - cell_density_cube
+- title: Proteins
+  desc: UniProt, RCSB PDB and AlphaFold DB; dynamics, comparison and binding sites.
+  contents:
+  - uniprot_search
+  - NGLVieweR_structure
+  - structure_atoms
+  - anm_modes
+  - plot_fluctuations
+  - align_structures
+  - addStructure
+  - transform_structure
+  - binding_site
+  - addBindingSite
+  - rcsb_chem_comp
+- title: Quantum chemistry on proteins
+  desc: Binding-site interaction energies and QM/MM embedding; need 'RPySCF'.
+  contents:
+  - site_fragments
+  - interaction_energies
+  - plot_interactions
+  - protein_charges
+  - addPointCharges
+  - excitation_density
+- title: Hydrogen bonds, densities and fields
+  desc: Complexes such as base pairs; the QM functions need 'RPySCF'.
+  contents:
+  - hydrogen_bonds
+  - addHydrogenBonds
+  - molecule_fragments
+  - align_molecule
+  - density_cube
+  - density_difference
+  - mep_points
+  - electric_field
+  - plane_points
+  - mep_plane
+  - addContours
+  - field_lines
+  - addFieldArrows
+  - density_points
+- title: Package
+  contents:
+  - Ouroboros-package

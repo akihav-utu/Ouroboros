@@ -1,0 +1,54 @@
+Package: Ouroboros
+Type: Package
+Title: Molecular Visualisation of Quantum Chemistry Results with 'NGLVieweR'
+Version: 0.1.0
+Date: 2026-12-03
+Authors@R:
+    person("Aki", "Havulinna", email = "aki.havulinna@utu.fi",
+           role = c("aut", "cre"))
+Description: Visualises molecular structures, molecular orbitals, electron
+    densities and atomic properties computed with 'RPySCF' (the R interface
+    to 'PySCF') and with other quantum chemistry programs, using the 'NGL'
+    viewer through 'NGLVieweR'. Imports structures from public databases
+    such as 'PubChem' and exports them in common text formats, builds
+    molecules from SMILES with 'RDKit', and retrieves protein structures
+    from 'UniProt', the 'RCSB' Protein Data Bank and the 'AlphaFold'
+    Protein Structure Database. For proteins it computes elastic network
+    normal modes (Atilgan et al. (2001) <doi:10.1016/S0006-3495(01)76033-X>),
+    superposes structures (Kabsch (1976) <doi:10.1107/S0567739476001873>),
+    and cuts out ligand binding sites for quantum chemistry, with hydrogens
+    and charges from the Chemical Component Dictionary (Westbrook et al.
+    (2015) <doi:10.1093/bioinformatics/btu789>).
+License: Apache License (>= 2)
+URL: https://github.com/akihav-utu/Ouroboros, https://akihav-utu.github.io/Ouroboros/
+BugReports: https://github.com/akihav-utu/Ouroboros/issues
+Depends:
+    R (>= 4.1)
+Imports:
+    grDevices,
+    htmltools,
+    htmlwidgets,
+    httr2 (>= 1.1.0),
+    jsonlite,
+    NGLVieweR (>= 1.5.0),
+    stats,
+    utils
+Suggests:
+    ggplot2,
+    knitr,
+    plotly,
+    quarto,
+    reticulate,
+    rmarkdown,
+    RPySCF,
+    shiny,
+    testthat (>= 3.0.0),
+    withr
+Remotes:
+    akihav-utu/RPySCF
+VignetteBuilder: knitr, quarto
+SystemRequirements: Quarto command-line tools (to build the vignettes)
+Config/testthat/edition: 3
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.1

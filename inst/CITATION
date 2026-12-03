@@ -1,0 +1,189 @@
+# Citation information for Ouroboros. DOIs and author lists were checked
+# against the publisher records (Crossref).
+
+bibentry(
+  bibtype = "Manual",
+  header = "To cite the R package Ouroboros in publications use:",
+  title = "Ouroboros: Molecular Visualisation of Quantum Chemistry Results with {NGLVieweR}",
+  author = person("Aki", "Havulinna"),
+  year = sub("-.*", "", meta$Date),
+  note = paste("R package version", meta$Version),
+  footer = "Use of AI: This package was co-created with Claude Science."
+)
+
+bibentry(
+  bibtype = "Manual",
+  header = paste("Calculations run through RPySCF: please cite RPySCF and PySCF",
+                 "(the PySCF references are in citation(\"RPySCF\")):"),
+  title = "{RPySCF}: R Interface to the {PySCF} Quantum Chemistry Package",
+  author = person("Aki", "Havulinna"),
+  year = "2026",
+  note = "R package",
+  url = "https://pyscf.org"
+)
+
+bibentry(
+  bibtype = "Article",
+  header = "Ouroboros draws with the NGL viewer; please also cite:",
+  title = "{NGL} viewer: web-based molecular graphics for large complexes",
+  author = c(person("Alexander S.", "Rose"), person("Anthony R.", "Bradley"),
+             person("Yana", "Valasatava"), person("Jose M.", "Duarte"),
+             person("Andreas", "Prli\u0107"), person("Peter W.", "Rose")),
+  journal = "Bioinformatics",
+  year = "2018",
+  volume = "34",
+  number = "21",
+  pages = "3755--3758",
+  doi = "10.1093/bioinformatics/bty419"
+)
+
+bibentry(
+  bibtype = "Article",
+  title = "{NGL} Viewer: a web application for molecular visualization",
+  author = c(person("Alexander S.", "Rose"), person("Peter W.", "Hildebrand")),
+  journal = "Nucleic Acids Research",
+  year = "2015",
+  volume = "43",
+  number = "W1",
+  pages = "W576--W579",
+  doi = "10.1093/nar/gkv402"
+)
+
+bibentry(
+  bibtype = "Manual",
+  title = "{NGLVieweR}: Interactive 3D Visualization of Molecular Structures",
+  author = person("Niels", "van der Velden"),
+  year = "2026",
+  note = "R package version 1.5.0",
+  doi = "10.32614/CRAN.package.NGLVieweR"
+)
+
+bibentry(
+  bibtype = "Article",
+  header = "Structures from PubChem (pubchem_*() functions):",
+  title = "{PubChem} 2025 update",
+  author = c(person("Sunghwan", "Kim"), person("Jie", "Chen"), person("Tiejun", "Cheng"),
+             person("Asta", "Gindulyte"), person("Jia", "He"), person("Siqian", "He"),
+             person("Qingliang", "Li"), person("Benjamin A.", "Shoemaker"),
+             person("Paul A.", "Thiessen"), person("Bo", "Yu"),
+             person("Leonid", "Zaslavsky"), person("Jian", "Zhang"),
+             person("Evan E.", "Bolton")),
+  journal = "Nucleic Acids Research",
+  year = "2025",
+  volume = "53",
+  number = "D1",
+  pages = "D1516--D1525",
+  doi = "10.1093/nar/gkae1059"
+)
+
+bibentry(
+  bibtype = "Article",
+  title = "{PUG-SOAP} and {PUG-REST}: web services for programmatic access to chemical information in {PubChem}",
+  author = c(person("Sunghwan", "Kim"), person("Paul A.", "Thiessen"),
+             person("Evan E.", "Bolton"), person("Stephen H.", "Bryant")),
+  journal = "Nucleic Acids Research",
+  year = "2015",
+  volume = "43",
+  number = "W1",
+  pages = "W605--W611",
+  doi = "10.1093/nar/gkv396"
+)
+
+bibentry(
+  bibtype = "Article",
+  header = "Protein structures (uniprot_*(), rcsb_structure(), alphafold_structure()):",
+  title = "{UniProt}: the Universal Protein Knowledgebase in 2025",
+  author = person("The UniProt Consortium"),
+  journal = "Nucleic Acids Research",
+  year = "2025",
+  volume = "53",
+  number = "D1",
+  pages = "D609--D617",
+  doi = "10.1093/nar/gkae1010"
+)
+
+bibentry(
+  bibtype = "Article",
+  title = "The {P}rotein {D}ata {B}ank",
+  author = c(person("Helen M.", "Berman"), person(family = "others")),
+  journal = "Nucleic Acids Research",
+  year = "2000",
+  volume = "28",
+  number = "1",
+  pages = "235--242",
+  doi = "10.1093/nar/28.1.235"
+)
+
+bibentry(
+  bibtype = "Article",
+  title = "{AlphaFold} {P}rotein {S}tructure {D}atabase in 2024: providing structure coverage for over 214 million protein sequences",
+  author = c(person("Mihaly", "Varadi"), person(family = "others")),
+  journal = "Nucleic Acids Research",
+  year = "2024",
+  volume = "52",
+  number = "D1",
+  pages = "D368--D375",
+  doi = "10.1093/nar/gkad1011"
+)
+
+bibentry(
+  bibtype = "Manual",
+  header = "Molecules from SMILES (smiles_molecule()):",
+  title = "{RDKit}: Open-source cheminformatics",
+  author = person("The RDKit contributors"),
+  year = "2026",
+  note = "Cite the release you used",
+  url = "https://www.rdkit.org"
+)
+
+bibentry(
+  bibtype = "Article",
+  header = "Binding sites and quantum chemistry on proteins (binding_site(), interaction_energies(), protein_charges()):",
+  title = "The chemical component dictionary: complete descriptions of constituent molecules in experimentally determined {3D} macromolecules in the {P}rotein {D}ata {B}ank",
+  author = c(person("John D.", "Westbrook"), person("Chenghua", "Shao"),
+             person("Zukang", "Feng"), person("Marina", "Zhuravleva"),
+             person("Sameer", "Velankar"), person("Jasmine", "Young")),
+  journal = "Bioinformatics",
+  year = "2015",
+  volume = "31",
+  pages = "1274--1278",
+  doi = "10.1093/bioinformatics/btu789"
+)
+
+bibentry(
+  bibtype = "Article",
+  title = "A generally applicable atomic-charge dependent {L}ondon dispersion correction",
+  author = c(person("Eike", "Caldeweyher"), person("Sebastian", "Ehlert"),
+             person("Andreas", "Hansen"), person("Hagen", "Neugebauer"),
+             person("Sebastian", "Spicher"), person("Christoph", "Bannwarth"),
+             person("Stefan", "Grimme")),
+  journal = "The Journal of Chemical Physics",
+  year = "2019",
+  volume = "150",
+  pages = "154122",
+  doi = "10.1063/1.5090222"
+)
+
+bibentry(
+  bibtype = "Article",
+  title = "ff14SB: improving the accuracy of protein side chain and backbone parameters from ff99SB",
+  author = c(person("James A.", "Maier"), person("Carmenza", "Martinez"),
+             person("Koushik", "Kasavajhala"), person("Lauren", "Wickstrom"),
+             person("Kevin E.", "Hauser"), person("Carlos", "Simmerling")),
+  journal = "Journal of Chemical Theory and Computation",
+  year = "2015",
+  volume = "11",
+  pages = "3696--3713",
+  doi = "10.1021/acs.jctc.5b00255"
+)
+
+bibentry(
+  bibtype = "Article",
+  title = "{OpenMM} 8: molecular dynamics simulation with machine learning potentials",
+  author = c(person("Peter", "Eastman"), person(family = "others")),
+  journal = "The Journal of Physical Chemistry B",
+  year = "2024",
+  volume = "128",
+  pages = "109--116",
+  doi = "10.1021/acs.jpcb.3c06662"
+)

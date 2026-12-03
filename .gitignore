@@ -1,0 +1,30 @@
+# R and RStudio
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+# macOS
+.DS_Store
+# Build and check outputs
+check/
+*.tar.gz
+*.Rcheck/
+inst/doc
+docs/
+tests/testthat/_problems/
+# Rendered vignettes and knitr caches
+vignettes/[a-z]*.html
+vignettes/*_cache/
+vignettes/*_files/
+vignettes/articles/*.html
+vignettes/articles/*_files/
+# Scratch and caches
+scratch/
+.tmp/
+__pycache__/
+tools/cache/
+# Local notes (not published)
+notes.md
+vignettes/*_notes.md
+tools/*_notes.md
+tools/prototype_water_homo.R

@@ -1,0 +1,2624 @@
+Hydrogen
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 2 1 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 H 0.0000000000 0.0000000000 0.3713330369 0
+M  V30 2 H 0.0000000000 0.0000000000 -0.3713330369 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+hydrogen
+
+>  <CATEGORY>
+diatomics
+
+>  <FORMULA>
+H2
+
+>  <PUBCHEM_CID>
+783
+
+>  <SMILES>
+[HH]
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+Dooh
+
+>  <CAPTION>
+The simplest molecule: one &sigma; bond from two 1s orbitals.
+
+>  <DESCRIPTION>
+Two electrons in the bonding &sigma;<sub>g</sub> orbital, the antibonding &sigma;<sub>u</sub> empty. The standard test case for basis sets (STO vs. GTO), bond dissociation, and the failure of restricted Hartree-Fock at long distance.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Dooh; start: RDKit (MMFF) from SMILES [H][H]
+
+>  <ENERGY>
+-1.17548536
+
+$$$$
+Nitrogen
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 2 1 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 N 0.0000000000 0.0000000000 -0.5526420786 0
+M  V30 2 N 0.0000000000 0.0000000000 0.5526420786 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 3 1 2
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+nitrogen
+
+>  <CATEGORY>
+diatomics
+
+>  <FORMULA>
+N2
+
+>  <PUBCHEM_CID>
+947
+
+>  <SMILES>
+N#N
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+Dooh
+
+>  <CAPTION>
+Triple bond: one &sigma; and two &pi; bonds.
+
+>  <DESCRIPTION>
+Because of s-p mixing the highest occupied level is 3&sigma;<sub>g</sub>, above the degenerate 1&pi;<sub>u</sub> pair (photoelectron spectra; DFT agrees). Hartree-Fock orbital energies give the opposite order, a known failure of Koopmans' theorem. In O<sub>2</sub> the &sigma; level lies below the &pi; levels.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Dooh; start: PubChem CID 947 3D conformer
+
+>  <ENERGY>
+-109.52068972
+
+$$$$
+Oxygen (triplet)
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 2 1 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 O 0.0000000000 0.0000000000 -0.6071331680 0
+M  V30 2 O 0.0000000000 0.0000000000 0.6071331680 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 2 1 2
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+oxygen
+
+>  <CATEGORY>
+diatomics
+
+>  <FORMULA>
+O2
+
+>  <PUBCHEM_CID>
+977
+
+>  <SMILES>
+O=O
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+2
+
+>  <POINT_GROUP>
+Dooh
+
+>  <CAPTION>
+Ground state is a triplet: two unpaired electrons in &pi;*.
+
+>  <DESCRIPTION>
+The two degenerate &pi;* orbitals hold one electron each with parallel spins (Hund's rule), which makes O<sub>2</sub> paramagnetic. Use an open-shell method (UHF/UKS or ROHF, spin = 2) and look at the spin density.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Dooh; start: PubChem CID 977 3D conformer
+
+>  <ENERGY>
+-150.31658495
+
+$$$$
+Carbon monoxide
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 2 1 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 O 0.0000000000 0.0000000000 0.4876037054 0 CHG=1
+M  V30 2 C 0.0000000000 0.0000000000 -0.6501382739 0 CHG=-1
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 3 1 2
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+carbon_monoxide
+
+>  <CATEGORY>
+diatomics
+
+>  <FORMULA>
+CO
+
+>  <PUBCHEM_CID>
+281
+
+>  <SMILES>
+[C-]#[O+]
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+Coov
+
+>  <CAPTION>
+Heteronuclear triple bond; HOMO is a carbon lone pair.
+
+>  <DESCRIPTION>
+Isoelectronic with N<sub>2</sub>, but the orbitals are polarised: the HOMO (5&sigma;) is mostly on carbon, which is why CO binds to metals through C. The small dipole moment has its negative end on carbon, against electronegativity; Hartree-Fock gets even its sign wrong.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Coov; start: PubChem CID 281 3D conformer
+
+>  <ENERGY>
+-113.30687703
+
+$$$$
+Hydrogen fluoride
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 2 1 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 F 0.0000000000 0.0000000000 -0.0934768618 0
+M  V30 2 H 0.0000000000 0.0000000000 0.8412917562 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+hydrogen_fluoride
+
+>  <CATEGORY>
+diatomics
+
+>  <FORMULA>
+FH
+
+>  <PUBCHEM_CID>
+14917
+
+>  <SMILES>
+F
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+Coov
+
+>  <CAPTION>
+Strongly polar bond; three lone pairs on F.
+
+>  <DESCRIPTION>
+Electron density is pulled towards fluorine: large partial charges and dipole. The HOMO is a degenerate pair of fluorine 2p lone pairs (&pi; symmetry). Good for atomic charges and the electrostatic potential.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Coov; start: PubChem CID 14917 3D conformer
+
+>  <ENERGY>
+-100.41820551
+
+$$$$
+Lithium hydride
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 2 1 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 Li 0.0000000000 0.0000000000 -0.4053292477 0
+M  V30 2 H 0.0000000000 0.0000000000 1.2159877429 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+lithium_hydride
+
+>  <CATEGORY>
+diatomics
+
+>  <FORMULA>
+HLi
+
+>  <PUBCHEM_CID>
+62714
+
+>  <SMILES>
+[LiH]
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+Coov
+
+>  <CAPTION>
+Ionic diatomic Li<sup>+</sup>H<sup>&minus;</sup> with only four electrons.
+
+>  <DESCRIPTION>
+The negative end is on hydrogen (a hydride); the dipole moment is large, about 5.9 D. With four electrons, full configuration interaction is affordable, which makes LiH a test case for correlated methods.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Coov; start: built at 1.60 A
+
+>  <ENERGY>
+-8.08188588
+
+$$$$
+Lithium fluoride
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 2 1 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 Li 0.0000000000 0.0000000000 -1.1640055142 0
+M  V30 2 F 0.0000000000 0.0000000000 0.3880018381 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+lithium_fluoride
+
+>  <CATEGORY>
+diatomics
+
+>  <FORMULA>
+FLi
+
+>  <PUBCHEM_CID>
+224478
+
+>  <SMILES>
+[Li]F
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+Coov
+
+>  <CAPTION>
+A strongly ionic bond, Li<sup>+</sup>F<sup>&minus;</sup>.
+
+>  <DESCRIPTION>
+The dipole moment is about 6.3 D. Pulled apart, the molecule ends as neutral atoms, not ions: the ionic and covalent potential curves cross, which is an example of an avoided crossing.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Coov; start: built at 1.56 A
+
+>  <ENERGY>
+-107.41678053
+
+$$$$
+Hydrogen iodide
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 2 1 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 H 0.0000000000 0.0000000000 -1.5948156916 0
+M  V30 2 I 0.0000000000 0.0000000000 0.0300908621 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+hydrogen_iodide
+
+>  <CATEGORY>
+diatomics
+
+>  <FORMULA>
+HI
+
+>  <PUBCHEM_CID>
+24841
+
+>  <SMILES>
+I
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+Coov
+
+>  <CAPTION>
+A heavy atom: iodine's core is replaced by an effective core potential.
+
+>  <DESCRIPTION>
+Iodine has 53 electrons. The def2 basis sets replace its 28 inner electrons by an effective core potential (ECP), which also includes the main relativistic effects; this geometry is def2-SVP with that ECP. The bond is only weakly polar.
+
+>  <GEOMETRY>
+B3LYP/def2-SVP with the def2 ECP (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Coov; start: built at 1.61 A
+
+>  <ENERGY>
+-298.39278832
+
+$$$$
+Water
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 3 2 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 O 0.0000000000 0.0000000000 -0.1194837484 0
+M  V30 2 H 0.0000000000 0.7624499955 0.4779349937 0
+M  V30 3 H 0.0000000000 -0.7624499955 0.4779349937 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 2 1 1 3
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+water
+
+>  <CATEGORY>
+small polyatomics
+
+>  <FORMULA>
+H2O
+
+>  <PUBCHEM_CID>
+962
+
+>  <SMILES>
+O
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+C2v
+
+>  <CAPTION>
+Bent molecule with two lone pairs; the standard reference.
+
+>  <DESCRIPTION>
+The two lone pairs are not equivalent in the canonical orbitals: the HOMO (1b<sub>1</sub>) is a pure p orbital perpendicular to the plane, HOMO-1 (3a<sub>1</sub>) lies in the plane. Small enough for every method and basis set.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to C2v; start: PubChem CID 962 3D conformer
+
+>  <ENERGY>
+-76.40704379
+
+$$$$
+Ammonia
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 4 3 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 N 0.0000000000 0.0000000000 -0.1185323742 0
+M  V30 2 H -0.8135072756 0.4696786446 0.2765755399 0
+M  V30 3 H 0.8135072756 0.4696786446 0.2765755399 0
+M  V30 4 H 0.0000000000 -0.9393572892 0.2765755399 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 2 1 1 3
+M  V30 3 1 1 4
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+ammonia
+
+>  <CATEGORY>
+small polyatomics
+
+>  <FORMULA>
+H3N
+
+>  <PUBCHEM_CID>
+222
+
+>  <SMILES>
+N
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+C3v
+
+>  <CAPTION>
+Pyramidal, with one lone pair (the HOMO).
+
+>  <DESCRIPTION>
+The lone pair points along the threefold axis; the N-H bonding orbitals include a degenerate e pair. The umbrella inversion through the planar (D<sub>3h</sub>) structure is a classic potential-energy scan.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to C3v; start: PubChem CID 222 3D conformer
+
+>  <ENERGY>
+-56.54671687
+
+$$$$
+Methane
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 5 4 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 C 0.0000000000 0.0000000000 0.0000000000 0
+M  V30 2 H -0.6312490314 0.6312490314 0.6312490314 0
+M  V30 3 H 0.6312490314 0.6312490314 -0.6312490314 0
+M  V30 4 H 0.6312490314 -0.6312490314 0.6312490314 0
+M  V30 5 H -0.6312490314 -0.6312490314 -0.6312490314 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 2 1 1 3
+M  V30 3 1 1 4
+M  V30 4 1 1 5
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+methane
+
+>  <CATEGORY>
+small polyatomics
+
+>  <FORMULA>
+CH4
+
+>  <PUBCHEM_CID>
+297
+
+>  <SMILES>
+C
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+Td
+
+>  <CAPTION>
+Tetrahedral; triply degenerate t<sub>2</sub> orbitals.
+
+>  <DESCRIPTION>
+The canonical orbitals are one a<sub>1</sub> and three degenerate t<sub>2</sub> orbitals, not four equivalent sp<sup>3</sup> bonds; localised orbitals give the sp<sup>3</sup> picture. Photoelectron spectra show the two levels.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Td; start: PubChem CID 297 3D conformer
+
+>  <ENERGY>
+-40.51769571
+
+$$$$
+Carbon dioxide
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 3 2 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 O 0.0000000000 0.0000000000 -1.1695933941 0
+M  V30 2 O 0.0000000000 0.0000000000 1.1695933941 0
+M  V30 3 C 0.0000000000 0.0000000000 0.0000000000 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 2 1 3
+M  V30 2 2 2 3
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+carbon_dioxide
+
+>  <CATEGORY>
+small polyatomics
+
+>  <FORMULA>
+CO2
+
+>  <PUBCHEM_CID>
+280
+
+>  <SMILES>
+C(=O)=O
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+Dooh
+
+>  <CAPTION>
+Linear; no dipole, but a quadrupole and IR-active bends.
+
+>  <DESCRIPTION>
+Symmetric linear molecule with degenerate &pi; orbitals. Its four vibrations (symmetric and antisymmetric stretch, doubly degenerate bend) are a textbook example of IR and Raman selection rules.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Dooh; start: PubChem CID 280 3D conformer
+
+>  <ENERGY>
+-188.57751651
+
+$$$$
+Ozone
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 3 2 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 O 0.0000000000 0.0000000000 -0.4356290126 0 CHG=1
+M  V30 2 O 0.0000000000 1.0822567318 0.2178145063 0 CHG=-1
+M  V30 3 O 0.0000000000 -1.0822567318 0.2178145063 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 2 2 1 3
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+ozone
+
+>  <CATEGORY>
+small polyatomics
+
+>  <FORMULA>
+O3
+
+>  <PUBCHEM_CID>
+24823
+
+>  <SMILES>
+[O-][O+]=O
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+C2v
+
+>  <CAPTION>
+Bent, with resonance and some diradical character.
+
+>  <DESCRIPTION>
+Two equivalent O-O bonds (resonance between two Lewis structures). Ozone has a low-lying LUMO and partial diradical character, so single-reference methods such as Hartree-Fock describe it poorly; compare HF, DFT and correlated methods.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to C2v; start: PubChem CID 24823 3D conformer
+
+>  <ENERGY>
+-225.40115955
+
+$$$$
+Boron trifluoride
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 4 3 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 B 0.0000000000 0.0000000000 0.0000000000 0
+M  V30 2 F -1.3178399362 0.0000000000 0.0000000000 0
+M  V30 3 F 0.6589199681 -1.1412828628 0.0000000000 0
+M  V30 4 F 0.6589199681 1.1412828628 0.0000000000 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 2 1 1 3
+M  V30 3 1 1 4
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+boron_trifluoride
+
+>  <CATEGORY>
+small polyatomics
+
+>  <FORMULA>
+BF3
+
+>  <PUBCHEM_CID>
+6356
+
+>  <SMILES>
+B(F)(F)F
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+D3h
+
+>  <CAPTION>
+Trigonal planar; empty p orbital on boron (LUMO).
+
+>  <DESCRIPTION>
+Boron has only six valence electrons; the empty 2p<sub>z</sub> orbital perpendicular to the plane is the LUMO, which makes BF<sub>3</sub> a Lewis acid. Show the LUMO and the electrostatic potential.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to D3h; start: RDKit (MMFF) from SMILES B(F)(F)F
+
+>  <ENERGY>
+-324.54915659
+
+$$$$
+Formaldehyde
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 4 3 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 O 0.0000000000 0.0000000000 0.6775621999 0
+M  V30 2 C 0.0000000000 0.0000000000 -0.5289167811 0
+M  V30 3 H 0.0000000000 -0.9379576928 -1.1234984562 0
+M  V30 4 H 0.0000000000 0.9379576928 -1.1234984562 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 2 1 2
+M  V30 2 1 2 3
+M  V30 3 1 2 4
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+formaldehyde
+
+>  <CATEGORY>
+small polyatomics
+
+>  <FORMULA>
+CH2O
+
+>  <PUBCHEM_CID>
+712
+
+>  <SMILES>
+C=O
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+C2v
+
+>  <CAPTION>
+The simplest carbonyl: oxygen lone pair (n) and &pi;* orbitals.
+
+>  <DESCRIPTION>
+The HOMO is an in-plane oxygen lone pair (n), the LUMO the C=O &pi;* orbital. The lowest excited state is the n&rarr;&pi;* transition; the getting-started vignette follows this molecule.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to C2v; start: PubChem CID 712 3D conformer
+
+>  <ENERGY>
+-114.49821525
+
+$$$$
+Hydrogen cyanide
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 3 2 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 N 0.0000000000 0.0000000000 -0.6549431169 0
+M  V30 2 C 0.0000000000 0.0000000000 0.5020542246 0
+M  V30 3 H 0.0000000000 0.0000000000 1.5722764706 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 3 1 2
+M  V30 2 1 2 3
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+hydrogen_cyanide
+
+>  <CATEGORY>
+small polyatomics
+
+>  <FORMULA>
+CHN
+
+>  <PUBCHEM_CID>
+768
+
+>  <SMILES>
+C#N
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+Coov
+
+>  <CAPTION>
+Linear, with a C&equiv;N triple bond.
+
+>  <DESCRIPTION>
+A weak acid with a large dipole moment (about 3.0 D), and a key molecule of interstellar and prebiotic chemistry. Its isomerisation to HNC through a bent transition state is a classic reaction-path example.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Coov; start: PubChem CID 768 3D conformer
+
+>  <ENERGY>
+-93.41986841
+
+$$$$
+Hydrogen peroxide
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 4 3 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 O -0.1172138141 0.7181412685 -0.0555036538 0
+M  V30 2 O 0.1172138141 -0.7181412685 -0.0555036538 0
+M  V30 3 H 0.6651649221 1.0123934600 0.4440292303 0
+M  V30 4 H -0.6651649221 -1.0123934600 0.4440292303 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 2 1 1 3
+M  V30 3 1 2 4
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+hydrogen_peroxide
+
+>  <CATEGORY>
+small polyatomics
+
+>  <FORMULA>
+H2O2
+
+>  <PUBCHEM_CID>
+784
+
+>  <SMILES>
+OO
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+C2
+
+>  <CAPTION>
+Non-planar: the H-O-O-H dihedral is twisted (C<sub>2</sub>).
+
+>  <DESCRIPTION>
+The dihedral angle of about 112&deg; (gas phase) comes from the balance of lone-pair repulsion and hyperconjugation; the planar trans and cis forms are barriers to the torsion. The weak O-O bond makes peroxides oxidants.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to C2; start: PubChem CID 784 3D conformer
+
+>  <ENERGY>
+-151.52985419
+
+$$$$
+Ethane
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 8 7 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 C 0.0000000000 0.0000000000 0.7654880390 0
+M  V30 2 C 0.0000000000 0.0000000000 -0.7654880390 0
+M  V30 3 H -0.8842674444 -0.5105320471 1.1643654979 0
+M  V30 4 H 0.8842674444 -0.5105320471 1.1643654979 0
+M  V30 5 H 0.0000000000 1.0210640941 1.1643654979 0
+M  V30 6 H -0.8842674444 0.5105320471 -1.1643654979 0
+M  V30 7 H 0.0000000000 -1.0210640941 -1.1643654979 0
+M  V30 8 H 0.8842674444 0.5105320471 -1.1643654979 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 2 1 1 3
+M  V30 3 1 1 4
+M  V30 4 1 1 5
+M  V30 5 1 2 6
+M  V30 6 1 2 7
+M  V30 7 1 2 8
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+ethane
+
+>  <CATEGORY>
+hydrocarbons and pi systems
+
+>  <FORMULA>
+C2H6
+
+>  <PUBCHEM_CID>
+6324
+
+>  <SMILES>
+CC
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+D3d
+
+>  <CAPTION>
+Staggered conformation; the C-C single bond.
+
+>  <DESCRIPTION>
+The staggered conformation is the minimum, the eclipsed one (D<sub>3h</sub>) the transition state of methyl rotation; a scan of the H-C-C-H dihedral shows the threefold barrier.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to D3d; start: PubChem CID 6324 3D conformer
+
+>  <ENERGY>
+-79.82910110
+
+$$$$
+Ethylene
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 6 5 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 C 0.0000000000 0.0000000000 -0.6656715757 0
+M  V30 2 C 0.0000000000 0.0000000000 0.6656715757 0
+M  V30 3 H 0.0000000000 0.9236773638 -1.2396562058 0
+M  V30 4 H 0.0000000000 -0.9236773638 -1.2396562058 0
+M  V30 5 H 0.0000000000 -0.9236773638 1.2396562058 0
+M  V30 6 H 0.0000000000 0.9236773638 1.2396562058 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 2 1 2
+M  V30 2 1 1 3
+M  V30 3 1 1 4
+M  V30 4 1 2 5
+M  V30 5 1 2 6
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+ethylene
+
+>  <CATEGORY>
+hydrocarbons and pi systems
+
+>  <FORMULA>
+C2H4
+
+>  <PUBCHEM_CID>
+6325
+
+>  <SMILES>
+C=C
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+D2h
+
+>  <CAPTION>
+Planar; an isolated C=C &pi; bond (HOMO) and &pi;* (LUMO).
+
+>  <DESCRIPTION>
+The simplest &pi; system: the HOMO and LUMO are the &pi; and &pi;* orbitals perpendicular to the molecular plane. The &pi;&rarr;&pi;* excitation and the twist about the double bond are standard examples.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to D2h; start: PubChem CID 6325 3D conformer
+
+>  <ENERGY>
+-78.58584291
+
+$$$$
+Acetylene
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 4 3 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 C 0.0000000000 0.0000000000 -0.6025806175 0
+M  V30 2 C 0.0000000000 0.0000000000 0.6025806175 0
+M  V30 3 H 0.0000000000 0.0000000000 -1.6690486718 0
+M  V30 4 H 0.0000000000 0.0000000000 1.6690486718 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 3 1 2
+M  V30 2 1 1 3
+M  V30 3 1 2 4
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+acetylene
+
+>  <CATEGORY>
+hydrocarbons and pi systems
+
+>  <FORMULA>
+C2H2
+
+>  <PUBCHEM_CID>
+6326
+
+>  <SMILES>
+C#C
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+Dooh
+
+>  <CAPTION>
+Linear; two perpendicular &pi; bonds (a degenerate pair).
+
+>  <DESCRIPTION>
+The C&equiv;C triple bond has one &sigma; and two degenerate &pi; bonds; together they form a cylindrically symmetric electron density. The C-H bonds are sp hybrids and fairly acidic.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Dooh; start: PubChem CID 6326 3D conformer
+
+>  <ENERGY>
+-77.32380346
+
+$$$$
+1,3-Butadiene (s-trans)
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 10 9 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 C -0.4007352724 -0.6088391846 0.0000000000 0
+M  V30 2 C 0.4007352724 0.6088391846 0.0000000000 0
+M  V30 3 C 0.1091237381 -1.8490553064 0.0000000000 0
+M  V30 4 C -0.1091237381 1.8490553064 0.0000000000 0
+M  V30 5 H -1.4828077455 -0.4740600626 0.0000000000 0
+M  V30 6 H 1.4828077455 0.4740600626 0.0000000000 0
+M  V30 7 H -0.5265144004 -2.7293803956 0.0000000000 0
+M  V30 8 H 1.1830707990 -2.0229077360 0.0000000000 0
+M  V30 9 H 0.5265144004 2.7293803956 0.0000000000 0
+M  V30 10 H -1.1830707990 2.0229077360 0.0000000000 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 2 2 1 3
+M  V30 3 1 1 5
+M  V30 4 2 2 4
+M  V30 5 1 2 6
+M  V30 6 1 3 7
+M  V30 7 1 3 8
+M  V30 8 1 4 9
+M  V30 9 1 4 10
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+butadiene
+
+>  <CATEGORY>
+hydrocarbons and pi systems
+
+>  <FORMULA>
+C4H6
+
+>  <PUBCHEM_CID>
+7845
+
+>  <SMILES>
+C=CC=C
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+C2h
+
+>  <CAPTION>
+Conjugated diene: four &pi; orbitals as in H&uuml;ckel theory.
+
+>  <DESCRIPTION>
+The four &pi; molecular orbitals have 0, 1, 2 and 3 nodes, as in the H&uuml;ckel model; HOMO and LUMO decide the Diels-Alder reactivity. The s-trans conformer is the most stable; s-cis/gauche is reached by rotation about the central bond.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to C2h; start: PubChem CID 7845 3D conformer
+
+>  <ENERGY>
+-155.98890703
+
+$$$$
+Benzene
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 12 12 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 C -1.3969548740 0.0000000000 0.0000000000 0
+M  V30 2 C -0.6984774370 1.2097984088 0.0000000000 0
+M  V30 3 C -0.6984774370 -1.2097984088 0.0000000000 0
+M  V30 4 C 0.6984774370 1.2097984088 0.0000000000 0
+M  V30 5 C 0.6984774370 -1.2097984088 0.0000000000 0
+M  V30 6 C 1.3969548740 0.0000000000 0.0000000000 0
+M  V30 7 H -2.4839420372 0.0000000000 0.0000000000 0
+M  V30 8 H -1.2419710186 2.1511569057 0.0000000000 0
+M  V30 9 H -1.2419710186 -2.1511569057 0.0000000000 0
+M  V30 10 H 1.2419710186 2.1511569057 0.0000000000 0
+M  V30 11 H 1.2419710186 -2.1511569057 0.0000000000 0
+M  V30 12 H 2.4839420372 0.0000000000 0.0000000000 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 2 1 2
+M  V30 2 1 1 3
+M  V30 3 1 1 7
+M  V30 4 1 2 4
+M  V30 5 1 2 8
+M  V30 6 2 3 5
+M  V30 7 1 3 9
+M  V30 8 2 4 6
+M  V30 9 1 4 10
+M  V30 10 1 5 6
+M  V30 11 1 5 11
+M  V30 12 1 6 12
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+benzene
+
+>  <CATEGORY>
+hydrocarbons and pi systems
+
+>  <FORMULA>
+C6H6
+
+>  <PUBCHEM_CID>
+241
+
+>  <SMILES>
+C1=CC=CC=C1
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+D6h
+
+>  <CAPTION>
+Aromatic ring; degenerate e<sub>1g</sub> HOMO and e<sub>2u</sub> LUMO pairs.
+
+>  <DESCRIPTION>
+Six &pi; electrons delocalised over the ring. The &pi; orbitals form the a<sub>2u</sub>, e<sub>1g</sub> (HOMO), e<sub>2u</sub> (LUMO) and b<sub>2g</sub> levels. Degenerate orbitals can be mixed freely, so their pictures depend on the program; use symmetry for labelled orbitals.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to D6h; start: PubChem CID 241 3D conformer
+
+>  <ENERGY>
+-232.24384213
+
+$$$$
+Naphthalene
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 18 19 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 C 0.0000000000 0.0000000000 0.7170010899 0
+M  V30 2 C 0.0000000000 0.0000000000 -0.7170010899 0
+M  V30 3 C 0.0000000000 -1.2450227204 1.4028341359 0
+M  V30 4 C 0.0000000000 -1.2450227204 -1.4028341359 0
+M  V30 5 C 0.0000000000 1.2450227204 1.4028341359 0
+M  V30 6 C 0.0000000000 1.2450227204 -1.4028341359 0
+M  V30 7 C 0.0000000000 -2.4341577902 0.7086074131 0
+M  V30 8 C 0.0000000000 -2.4341577902 -0.7086074131 0
+M  V30 9 C 0.0000000000 2.4341577902 0.7086074131 0
+M  V30 10 C 0.0000000000 2.4341577902 -0.7086074131 0
+M  V30 11 H 0.0000000000 -1.2423918690 2.4904807142 0
+M  V30 12 H 0.0000000000 -1.2423918690 -2.4904807142 0
+M  V30 13 H 0.0000000000 1.2423918690 2.4904807142 0
+M  V30 14 H 0.0000000000 1.2423918690 -2.4904807142 0
+M  V30 15 H 0.0000000000 -3.3788470858 1.2457092811 0
+M  V30 16 H 0.0000000000 -3.3788470858 -1.2457092811 0
+M  V30 17 H 0.0000000000 3.3788470858 1.2457092811 0
+M  V30 18 H 0.0000000000 3.3788470858 -1.2457092811 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 2 2 1 3
+M  V30 3 1 1 5
+M  V30 4 2 2 4
+M  V30 5 1 2 6
+M  V30 6 1 3 7
+M  V30 7 1 3 11
+M  V30 8 1 4 8
+M  V30 9 1 4 12
+M  V30 10 2 5 9
+M  V30 11 1 5 13
+M  V30 12 2 6 10
+M  V30 13 1 6 14
+M  V30 14 2 7 8
+M  V30 15 1 7 15
+M  V30 16 1 8 16
+M  V30 17 1 9 10
+M  V30 18 1 9 17
+M  V30 19 1 10 18
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+naphthalene
+
+>  <CATEGORY>
+hydrocarbons and pi systems
+
+>  <FORMULA>
+C10H8
+
+>  <PUBCHEM_CID>
+931
+
+>  <SMILES>
+C1=CC=C2C=CC=CC2=C1
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+D2h
+
+>  <CAPTION>
+Two fused aromatic rings; a larger &pi; system.
+
+>  <DESCRIPTION>
+Ten &pi; electrons. The bonds are not all equal (the C1-C2 bonds are shorter than C2-C3), and the HOMO-LUMO gap is smaller than in benzene; a step towards polycyclic aromatics and graphene.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to D2h; start: PubChem CID 931 3D conformer
+
+>  <ENERGY>
+-385.88468560
+
+$$$$
+Cyclohexane (chair)
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 18 18 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 C 1.2706992032 -0.7336385270 -0.2295754413 0
+M  V30 2 C 1.2706992032 0.7336385270 0.2295754413 0
+M  V30 3 C 0.0000000000 -1.4672770541 0.2295754413 0
+M  V30 4 C 0.0000000000 1.4672770541 -0.2295754413 0
+M  V30 5 C -1.2706992032 -0.7336385270 -0.2295754413 0
+M  V30 6 C -1.2706992032 0.7336385270 0.2295754413 0
+M  V30 7 H 1.3291588380 -0.7673902129 -1.3279556787 0
+M  V30 8 H 2.1641028858 -1.2494453836 0.1457334764 0
+M  V30 9 H 1.3291588380 0.7673902129 1.3279556787 0
+M  V30 10 H 2.1641028858 1.2494453836 -0.1457334764 0
+M  V30 11 H 0.0000000000 -2.4988907673 -0.1457334764 0
+M  V30 12 H 0.0000000000 -1.5347804259 1.3279556787 0
+M  V30 13 H 0.0000000000 2.4988907673 0.1457334764 0
+M  V30 14 H 0.0000000000 1.5347804259 -1.3279556787 0
+M  V30 15 H -1.3291588380 -0.7673902129 -1.3279556787 0
+M  V30 16 H -2.1641028858 -1.2494453836 0.1457334764 0
+M  V30 17 H -1.3291588380 0.7673902129 1.3279556787 0
+M  V30 18 H -2.1641028858 1.2494453836 -0.1457334764 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 2 1 1 3
+M  V30 3 1 1 7
+M  V30 4 1 1 8
+M  V30 5 1 2 4
+M  V30 6 1 2 9
+M  V30 7 1 2 10
+M  V30 8 1 3 5
+M  V30 9 1 3 11
+M  V30 10 1 3 12
+M  V30 11 1 4 6
+M  V30 12 1 4 13
+M  V30 13 1 4 14
+M  V30 14 1 5 6
+M  V30 15 1 5 15
+M  V30 16 1 5 16
+M  V30 17 1 6 17
+M  V30 18 1 6 18
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+cyclohexane
+
+>  <CATEGORY>
+hydrocarbons and pi systems
+
+>  <FORMULA>
+C6H12
+
+>  <PUBCHEM_CID>
+8078
+
+>  <SMILES>
+C1CCCCC1
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+D3d
+
+>  <CAPTION>
+Chair conformation with axial and equatorial hydrogens.
+
+>  <DESCRIPTION>
+The chair is strain-free, with six axial hydrogens parallel to the threefold axis and six equatorial ones around the ring. The boat and twist-boat forms are higher in energy; ring flipping swaps axial and equatorial positions.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to D3d; start: PubChem CID 8078 3D conformer
+
+>  <ENERGY>
+-235.87665884
+
+$$$$
+Cyclopropane
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 9 9 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 C -0.8712812033 0.0000000000 0.0000000000 0
+M  V30 2 C 0.4356406017 -0.7545516559 0.0000000000 0
+M  V30 3 C 0.4356406017 0.7545516559 0.0000000000 0
+M  V30 4 H -1.4635893278 0.0000000000 -0.9111360652 0
+M  V30 5 H -1.4635893278 0.0000000000 0.9111360652 0
+M  V30 6 H 0.7317946639 -1.2675055386 0.9111360652 0
+M  V30 7 H 0.7317946639 -1.2675055386 -0.9111360652 0
+M  V30 8 H 0.7317946639 1.2675055386 -0.9111360652 0
+M  V30 9 H 0.7317946639 1.2675055386 0.9111360652 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 2 1 1 3
+M  V30 3 1 1 4
+M  V30 4 1 1 5
+M  V30 5 1 2 3
+M  V30 6 1 2 6
+M  V30 7 1 2 7
+M  V30 8 1 3 8
+M  V30 9 1 3 9
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+cyclopropane
+
+>  <CATEGORY>
+hydrocarbons and pi systems
+
+>  <FORMULA>
+C3H6
+
+>  <PUBCHEM_CID>
+6351
+
+>  <SMILES>
+C1CC1
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+D3h
+
+>  <CAPTION>
+Strained three-membered ring with bent bonds.
+
+>  <DESCRIPTION>
+C-C-C angles of 60&deg; force the bonding orbitals to point outside the C-C lines (bent or banana bonds); the ring strain is about 115 kJ/mol. The Walsh orbitals give the ring some &pi;-like character.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to D3h; start: PubChem CID 6351 3D conformer
+
+>  <ENERGY>
+-117.89327260
+
+$$$$
+Toluene
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 15 15 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 C -0.9140873473 -0.0109229324 0.0000000000 0
+M  V30 2 C -0.1943476228 -0.0086924245 -1.2026705521 0
+M  V30 3 C -0.1943476228 -0.0086924245 1.2026705521 0
+M  V30 4 C -2.4258666157 0.0090225252 0.0000000000 0
+M  V30 5 C 1.2014400555 0.0021479199 -1.2056981972 0
+M  V30 6 C 1.2014400555 0.0021479199 1.2056981972 0
+M  V30 7 C 1.9054652923 0.0082698293 0.0000000000 0
+M  V30 8 H -0.7344611500 -0.0174493614 -2.1471462352 0
+M  V30 9 H -0.7344611500 -0.0174493614 2.1471462352 0
+M  V30 10 H -2.8339598804 -0.4892280439 0.8860884653 0
+M  V30 11 H -2.8339598804 -0.4892280439 -0.8860884653 0
+M  V30 12 H -2.8110308334 1.0377830633 0.0000000000 0
+M  V30 13 H 1.7387532202 0.0012803288 -2.1507281364 0
+M  V30 14 H 1.7387532202 0.0012803288 2.1507281364 0
+M  V30 15 H 2.9921892850 0.0133286120 0.0000000000 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 2 1 2
+M  V30 2 1 1 3
+M  V30 3 1 1 4
+M  V30 4 1 2 5
+M  V30 5 1 2 8
+M  V30 6 2 3 6
+M  V30 7 1 3 9
+M  V30 8 1 4 10
+M  V30 9 1 4 11
+M  V30 10 1 4 12
+M  V30 11 2 5 7
+M  V30 12 1 5 13
+M  V30 13 1 6 7
+M  V30 14 1 6 14
+M  V30 15 1 7 15
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+toluene
+
+>  <CATEGORY>
+hydrocarbons and pi systems
+
+>  <FORMULA>
+C7H8
+
+>  <PUBCHEM_CID>
+1140
+
+>  <SMILES>
+CC1=CC=CC=C1
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+Cs
+
+>  <CAPTION>
+Benzene with a methyl group, an almost free rotor.
+
+>  <DESCRIPTION>
+The sixfold barrier to methyl rotation is only a few cm<sup>-1</sup>, so the methyl orientation hardly matters. The methyl group donates electron density to the ring (hyperconjugation) and directs substitution to ortho and para.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Cs; start: PubChem CID 1140 3D conformer
+
+>  <ENERGY>
+-271.56113464
+
+$$$$
+Furan
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 9 9 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 O 0.0000000000 0.0000000000 1.1606767609 0
+M  V30 2 C 0.0000000000 -0.7180234589 -0.9600053787 0
+M  V30 3 C 0.0000000000 0.7180234589 -0.9600053787 0
+M  V30 4 C 0.0000000000 -1.0950038240 0.3477120127 0
+M  V30 5 C 0.0000000000 1.0950038240 0.3477120127 0
+M  V30 6 H 0.0000000000 -1.3735079358 -1.8197143711 0
+M  V30 7 H 0.0000000000 1.3735079358 -1.8197143711 0
+M  V30 8 H 0.0000000000 -2.0499052679 0.8507675235 0
+M  V30 9 H 0.0000000000 2.0499052679 0.8507675235 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 4
+M  V30 2 1 1 5
+M  V30 3 1 2 3
+M  V30 4 2 2 4
+M  V30 5 1 2 6
+M  V30 6 2 3 5
+M  V30 7 1 3 7
+M  V30 8 1 4 8
+M  V30 9 1 5 9
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+furan
+
+>  <CATEGORY>
+hydrocarbons and pi systems
+
+>  <FORMULA>
+C4H4O
+
+>  <PUBCHEM_CID>
+8029
+
+>  <SMILES>
+C1=COC=C1
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+C2v
+
+>  <CAPTION>
+Five-membered aromatic ring with oxygen.
+
+>  <DESCRIPTION>
+One oxygen lone pair is part of the six-&pi;-electron aromatic system, the other lies in the ring plane. Furan is less aromatic than benzene and reacts as a diene.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to C2v; start: PubChem CID 8029 3D conformer
+
+>  <ENERGY>
+-230.01641534
+
+$$$$
+Methanol
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 6 5 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 O -0.1225124042 0.7485728066 0.0000000000 0
+M  V30 2 C 0.0196213609 -0.6619147281 0.0000000000 0
+M  V30 3 H 0.5439555699 -1.0365899043 0.8931775115 0
+M  V30 4 H 0.5439555699 -1.0365899043 -0.8931775115 0
+M  V30 5 H -0.9908344620 -1.0798736390 0.0000000000 0
+M  V30 6 H 0.7652943903 1.1359593636 0.0000000000 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 2 1 1 6
+M  V30 3 1 2 3
+M  V30 4 1 2 4
+M  V30 5 1 2 5
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+methanol
+
+>  <CATEGORY>
+functional groups
+
+>  <FORMULA>
+CH4O
+
+>  <PUBCHEM_CID>
+887
+
+>  <SMILES>
+CO
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+Cs
+
+>  <CAPTION>
+The simplest alcohol: an O-H group on a methyl.
+
+>  <DESCRIPTION>
+Hydrogen-bond donor and acceptor. The oxygen lone pairs and the polar O-H bond are seen in the electrostatic potential; methyl rotation has a small threefold barrier.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Cs; start: PubChem CID 887 3D conformer
+
+>  <ENERGY>
+-115.71227829
+
+$$$$
+Ethanol
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 9 8 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 O -0.3995810307 -1.1499660617 0.0000000000 0
+M  V30 2 C 0.5485769907 -0.0877416395 0.0000000000 0
+M  V30 3 C -0.2218006750 1.2228967812 0.0000000000 0
+M  V30 4 H 1.2007934660 -0.1391267314 0.8876332912 0
+M  V30 5 H 1.2007934660 -0.1391267314 -0.8876332912 0
+M  V30 6 H 0.4668990236 2.0751367645 0.0000000000 0
+M  V30 7 H -0.8604065538 1.2895390946 -0.8869903058 0
+M  V30 8 H -0.8604065538 1.2895390946 0.8869903058 0
+M  V30 9 H 0.0883175034 -1.9871638472 0.0000000000 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 2 1 1 9
+M  V30 3 1 2 3
+M  V30 4 1 2 4
+M  V30 5 1 2 5
+M  V30 6 1 3 6
+M  V30 7 1 3 7
+M  V30 8 1 3 8
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+ethanol
+
+>  <CATEGORY>
+functional groups
+
+>  <FORMULA>
+C2H6O
+
+>  <PUBCHEM_CID>
+702
+
+>  <SMILES>
+CCO
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+Cs
+
+>  <CAPTION>
+An everyday molecule with trans and gauche conformers.
+
+>  <DESCRIPTION>
+Rotation about the C-O bond gives the trans (C<sub>s</sub>, shown) and two gauche conformers, which are very close in energy: experiment finds trans slightly lower, while B3LYP/6-31G* puts gauche about 1.5 kJ/mol lower. A good example for conformer searches and dihedral scans.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Cs; start: PubChem CID 702 3D conformer, O-H rotated to the trans conformer
+
+>  <ENERGY>
+-155.03099325
+
+$$$$
+Acetic acid
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 8 7 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 O -1.0465205664 -0.7789173300 0.0000000000 0
+M  V30 2 O 1.2020893764 -0.6455176679 0.0000000000 0
+M  V30 3 C -0.1099842714 1.3976398256 0.0000000000 0
+M  V30 4 C 0.1255288756 -0.0924375506 0.0000000000 0
+M  V30 5 H -0.6917337522 1.6853207630 -0.8820221461 0
+M  V30 6 H -0.6917337522 1.6853207630 0.8820221461 0
+M  V30 7 H 0.8482139994 1.9175498208 0.0000000000 0
+M  V30 8 H -0.8025646001 -1.7239250144 0.0000000000 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 4
+M  V30 2 1 1 8
+M  V30 3 2 2 4
+M  V30 4 1 3 4
+M  V30 5 1 3 5
+M  V30 6 1 3 6
+M  V30 7 1 3 7
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+acetic_acid
+
+>  <CATEGORY>
+functional groups
+
+>  <FORMULA>
+C2H4O2
+
+>  <PUBCHEM_CID>
+176
+
+>  <SMILES>
+CC(=O)O
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+Cs
+
+>  <CAPTION>
+Carboxylic acid: C=O and O-H on the same carbon.
+
+>  <DESCRIPTION>
+The syn form (O-H pointing towards C=O) is the most stable monomer; in the gas phase acetic acid forms a doubly hydrogen-bonded dimer. Acidity comes from the resonance-stabilised acetate anion.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Cs; start: PubChem CID 176 3D conformer
+
+>  <ENERGY>
+-229.07763590
+
+$$$$
+Acetone
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 10 9 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 O 0.0000000000 0.0000000000 -1.4012043464 0
+M  V30 2 C 0.0000000000 0.0000000000 -0.1854909955 0
+M  V30 3 C 1.2932737557 0.0000000000 0.6149304876 0
+M  V30 4 C -1.2932737557 0.0000000000 0.6149304876 0
+M  V30 5 H 1.3416407455 -0.8810397108 1.2675048169 0
+M  V30 6 H 1.3416407455 0.8810397108 1.2675048169 0
+M  V30 7 H 2.1488626170 0.0000000000 -0.0633021871 0
+M  V30 8 H -2.1488626170 0.0000000000 -0.0633021871 0
+M  V30 9 H -1.3416407455 -0.8810397108 1.2675048169 0
+M  V30 10 H -1.3416407455 0.8810397108 1.2675048169 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 2 1 2
+M  V30 2 1 2 3
+M  V30 3 1 2 4
+M  V30 4 1 3 5
+M  V30 5 1 3 6
+M  V30 6 1 3 7
+M  V30 7 1 4 8
+M  V30 8 1 4 9
+M  V30 9 1 4 10
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+acetone
+
+>  <CATEGORY>
+functional groups
+
+>  <FORMULA>
+C3H6O
+
+>  <PUBCHEM_CID>
+180
+
+>  <SMILES>
+CC(=O)C
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+C2v
+
+>  <CAPTION>
+The simplest ketone; a strongly polar carbonyl.
+
+>  <DESCRIPTION>
+A common solvent. The negative potential at oxygen and the electrophilic carbonyl carbon explain its reactivity; the n&rarr;&pi;* excitation lies in the near UV.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to C2v; start: PubChem CID 180 3D conformer
+
+>  <ENERGY>
+-193.15218963
+
+$$$$
+Pyridine
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 11 11 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 N 0.0000000000 0.0000000000 -1.4208693524 0
+M  V30 2 C 0.0000000000 0.0000000000 1.3859332216 0
+M  V30 3 C 0.0000000000 1.1988944592 0.6731029353 0
+M  V30 4 C 0.0000000000 -1.1988944592 0.6731029353 0
+M  V30 5 C 0.0000000000 1.1423995782 -0.7222296057 0
+M  V30 6 C 0.0000000000 -1.1423995782 -0.7222296057 0
+M  V30 7 H 0.0000000000 0.0000000000 2.4727842613 0
+M  V30 8 H 0.0000000000 2.1581203334 1.1825913672 0
+M  V30 9 H 0.0000000000 -2.1581203334 1.1825913672 0
+M  V30 10 H 0.0000000000 2.0599869427 -1.3089804068 0
+M  V30 11 H 0.0000000000 -2.0599869427 -1.3089804068 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 2 1 5
+M  V30 2 1 1 6
+M  V30 3 2 2 3
+M  V30 4 1 2 4
+M  V30 5 1 2 7
+M  V30 6 1 3 5
+M  V30 7 1 3 8
+M  V30 8 2 4 6
+M  V30 9 1 4 9
+M  V30 10 1 5 10
+M  V30 11 1 6 11
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+pyridine
+
+>  <CATEGORY>
+functional groups
+
+>  <FORMULA>
+C5H5N
+
+>  <PUBCHEM_CID>
+1049
+
+>  <SMILES>
+C1=CC=NC=C1
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+C2v
+
+>  <CAPTION>
+Aromatic ring with nitrogen; in-plane N lone pair.
+
+>  <DESCRIPTION>
+Isoelectronic with benzene, but the nitrogen lone pair lies in the ring plane and is not part of the aromatic &pi; system, so pyridine is a base. Compare its orbitals with those of benzene.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to C2v; start: PubChem CID 1049 3D conformer
+
+>  <ENERGY>
+-248.27967508
+
+$$$$
+Phenol
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 13 13 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 O 0.1119032610 -2.3073109600 0.0000000000 0
+M  V30 2 C 0.0246189825 -0.9414583148 0.0000000000 0
+M  V30 3 C -1.1995801475 -0.2642484107 0.0000000000 0
+M  V30 4 C 1.2244638452 -0.2206904795 0.0000000000 0
+M  V30 5 C -1.2196609643 1.1318278994 0.0000000000 0
+M  V30 6 C 1.1906106833 1.1719727432 0.0000000000 0
+M  V30 7 C -0.0280851944 1.8578085356 0.0000000000 0
+M  V30 8 H -2.1319952814 -0.8267452395 0.0000000000 0
+M  V30 9 H 2.1631112357 -0.7659041971 0.0000000000 0
+M  V30 10 H -2.1752396363 1.6496254800 0.0000000000 0
+M  V30 11 H 2.1256580533 1.7260631257 0.0000000000 0
+M  V30 12 H -0.0472042617 2.9435868173 0.0000000000 0
+M  V30 13 H -0.7837594269 -2.6794101461 0.0000000000 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 2 1 1 13
+M  V30 3 2 2 3
+M  V30 4 1 2 4
+M  V30 5 1 3 5
+M  V30 6 1 3 8
+M  V30 7 2 4 6
+M  V30 8 1 4 9
+M  V30 9 2 5 7
+M  V30 10 1 5 10
+M  V30 11 1 6 7
+M  V30 12 1 6 11
+M  V30 13 1 7 12
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+phenol
+
+>  <CATEGORY>
+functional groups
+
+>  <FORMULA>
+C6H6O
+
+>  <PUBCHEM_CID>
+996
+
+>  <SMILES>
+C1=CC=C(C=C1)O
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+Cs
+
+>  <CAPTION>
+Benzene with an OH group: a substituent on an aromatic ring.
+
+>  <DESCRIPTION>
+The oxygen lone pair donates into the ring, raising the HOMO and activating the ortho and para positions; this can be seen in the HOMO and the electrostatic potential. More acidic than alcohols.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Cs; start: PubChem CID 996 3D conformer
+
+>  <ENERGY>
+-307.45897666
+
+$$$$
+Urea
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 8 7 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 O 0.0000000000 0.0000000000 -1.3654028532 0
+M  V30 2 N -1.1615509399 -0.0788796099 0.6173327667 0
+M  V30 3 N 1.1615509399 0.0788796099 0.6173327667 0
+M  V30 4 C 0.0000000000 0.0000000000 -0.1453251979 0
+M  V30 5 H -1.1605158033 0.4015457126 1.5089251903 0
+M  V30 6 H -1.9944314847 0.0879241284 0.0673324489 0
+M  V30 7 H 1.9944314847 -0.0879241284 0.0673324489 0
+M  V30 8 H 1.1605158033 -0.4015457126 1.5089251903 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 2 1 4
+M  V30 2 1 2 4
+M  V30 3 1 2 5
+M  V30 4 1 2 6
+M  V30 5 1 3 4
+M  V30 6 1 3 7
+M  V30 7 1 3 8
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+urea
+
+>  <CATEGORY>
+functional groups
+
+>  <FORMULA>
+CH4N2O
+
+>  <PUBCHEM_CID>
+1176
+
+>  <SMILES>
+C(=O)(N)N
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+C2
+
+>  <CAPTION>
+A carbonyl with two amino groups; strong hydrogen bonding.
+
+>  <DESCRIPTION>
+In the gas phase the amino groups are pyramidal and the molecule is not planar, while in the crystal it is planar: a small energy difference decides the structure. The first organic compound made from inorganic material (W&ouml;hler, 1828).
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to C2; start: PubChem CID 1176 3D conformer, NH2 hydrogens bent out of the plane (C2)
+
+>  <ENERGY>
+-225.25610254
+
+$$$$
+Caffeine
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 24 25 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 O -2.5367806469 0.5568817256 0.0000000000 0
+M  V30 2 O 0.3022393182 -3.0797201200 0.0000000000 0
+M  V30 3 N 1.2827926682 -1.0037116873 0.0000000000 0
+M  V30 4 N 0.0137897086 2.2772356541 0.0000000000 0
+M  V30 5 N -1.0925401188 -1.2630731298 0.0000000000 0
+M  V30 6 N 2.0488204032 1.3141962320 0.0000000000 0
+M  V30 7 C -0.1849505294 0.9045027825 0.0000000000 0
+M  V30 8 C 1.0829547276 0.3566753476 0.0000000000 0
+M  V30 9 C -1.3869002763 0.1246276052 0.0000000000 0
+M  V30 10 C 0.1823433009 -1.8626501955 0.0000000000 0
+M  V30 11 C 1.3598646534 2.4521113902 0.0000000000 0
+M  V30 12 C 2.6365897573 -1.5548069879 0.0000000000 0
+M  V30 13 C -1.0188889653 3.3053562803 0.0000000000 0
+M  V30 14 C -2.2189122361 -2.2023528395 0.0000000000 0
+M  V30 15 H 1.8034538487 3.4392086090 0.0000000000 0
+M  V30 16 H 3.1780807106 -1.2180567233 -0.8886857282 0
+M  V30 17 H 2.5466035125 -2.6393882877 0.0000000000 0
+M  V30 18 H 3.1780807106 -1.2180567233 0.8886857282 0
+M  V30 19 H -0.5322340916 4.2830825026 0.0000000000 0
+M  V30 20 H -1.6501095751 3.2067099484 -0.8859681672 0
+M  V30 21 H -1.6501095751 3.2067099484 0.8859681672 0
+M  V30 22 H -3.1321351588 -1.6104311571 0.0000000000 0
+M  V30 23 H -2.1739704871 -2.8401903711 0.8860218323 0
+M  V30 24 H -2.1739704871 -2.8401903711 -0.8860218323 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 2 1 9
+M  V30 2 2 2 10
+M  V30 3 1 3 8
+M  V30 4 1 3 10
+M  V30 5 1 3 12
+M  V30 6 1 4 7
+M  V30 7 1 4 11
+M  V30 8 1 4 13
+M  V30 9 1 5 9
+M  V30 10 1 5 10
+M  V30 11 1 5 14
+M  V30 12 1 6 8
+M  V30 13 2 6 11
+M  V30 14 2 7 8
+M  V30 15 1 7 9
+M  V30 16 1 11 15
+M  V30 17 1 12 16
+M  V30 18 1 12 17
+M  V30 19 1 12 18
+M  V30 20 1 13 19
+M  V30 21 1 13 20
+M  V30 22 1 13 21
+M  V30 23 1 14 22
+M  V30 24 1 14 23
+M  V30 25 1 14 24
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+caffeine
+
+>  <CATEGORY>
+drugs and dyes
+
+>  <FORMULA>
+C8H10N4O2
+
+>  <PUBCHEM_CID>
+2519
+
+>  <SMILES>
+CN1C=NC2=C1C(=O)N(C(=O)N2C)C
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+Cs
+
+>  <CAPTION>
+A familiar drug-sized molecule (24 atoms).
+
+>  <DESCRIPTION>
+A methylated purine (xanthine). Large enough to show the cost of bigger basis sets and methods; also the example molecule of the PubChem functions.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Cs; start: PubChem CID 2519 3D conformer
+
+>  <ENERGY>
+-680.36383426
+
+$$$$
+Aspirin
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 21 21 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 O 1.1248722168 0.6549305590 0.6602163125 0
+M  V30 2 O -0.8733937608 -2.9704640256 -0.3724844061 0
+M  V30 3 O 1.1009523133 -2.0622359053 0.1813295175 0
+M  V30 4 O 1.7817350123 0.4905620648 -1.5120433916 0
+M  V30 5 C -0.2142798405 0.5850431583 0.3205893066 0
+M  V30 6 C -0.8416785016 -0.6341258143 -0.0048049329 0
+M  V30 7 C -0.9487092023 1.7663214982 0.3905501465 0
+M  V30 8 C -2.2229292761 -0.6202681646 -0.2647667474 0
+M  V30 9 C -2.3183286102 1.7557126088 0.1337930164 0
+M  V30 10 C -2.9576758074 0.5594705853 -0.1988571972 0
+M  V30 11 C -0.0841194639 -1.9126705953 -0.0480327823 0
+M  V30 12 C 2.0642545915 0.4991535397 -0.3430136328 0
+M  V30 13 C 3.4331271288 0.3572882256 0.2629679132 0
+M  V30 14 H -0.4284940460 2.6828254330 0.6486865576 0
+M  V30 15 H -2.7124913864 -1.5533287217 -0.5168237157 0
+M  V30 16 H -2.8828841071 2.6822230126 0.1897252875 0
+M  V30 17 H -4.0239809973 0.5453256693 -0.4030756486 0
+M  V30 18 H 3.5855426460 1.0864082035 1.0637133441 0
+M  V30 19 H 4.1907438590 0.4754777308 -0.5127092623 0
+M  V30 20 H 3.5060404383 -0.6445802299 0.6993358989 0
+M  V30 21 H -0.2783032071 -3.7430688332 -0.3742955846 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 5
+M  V30 2 1 1 12
+M  V30 3 1 2 11
+M  V30 4 1 2 21
+M  V30 5 2 3 11
+M  V30 6 2 4 12
+M  V30 7 1 5 6
+M  V30 8 2 5 7
+M  V30 9 2 6 8
+M  V30 10 1 6 11
+M  V30 11 1 7 9
+M  V30 12 1 7 14
+M  V30 13 1 8 10
+M  V30 14 1 8 15
+M  V30 15 2 9 10
+M  V30 16 1 9 16
+M  V30 17 1 10 17
+M  V30 18 1 12 13
+M  V30 19 1 13 18
+M  V30 20 1 13 19
+M  V30 21 1 13 20
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+aspirin
+
+>  <CATEGORY>
+drugs and dyes
+
+>  <FORMULA>
+C9H8O4
+
+>  <PUBCHEM_CID>
+2244
+
+>  <SMILES>
+CC(=O)OC1=CC=CC=C1C(=O)O
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+C1
+
+>  <CAPTION>
+Acetylsalicylic acid: several functional groups together.
+
+>  <DESCRIPTION>
+A benzene ring carrying a carboxylic acid and an ester; the conformation of the two groups matters. A good example for atomic charges and the electrostatic potential of a drug molecule.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to C1; start: PubChem CID 2244 3D conformer
+
+>  <ENERGY>
+-648.68288149
+
+$$$$
+Isoindigo
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 30 33 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 O -2.7055826217 0.1056024547 -0.2978008375 0
+M  V30 2 C -1.8361899552 -0.7449376672 -0.1833573617 0
+M  V30 3 N -2.0985556282 -2.0980096117 -0.2103788723 0
+M  V30 4 C -0.9462185081 -2.8595559439 -0.0594165129 0
+M  V30 5 C -0.8541457548 -4.2416192069 0.0130593169 0
+M  V30 6 C 0.4138364988 -4.8009970174 0.2019879903 0
+M  V30 7 C 1.5385742297 -3.9819394311 0.3204762030 0
+M  V30 8 C 1.4320350886 -2.5904758795 0.2402396758 0
+M  V30 9 C 0.1767467994 -1.9955010786 0.0365897626 0
+M  V30 10 C -0.3222363941 -0.6085894623 -0.0412687153 0
+M  V30 11 C 0.3222363941 0.6085894623 -0.0412687153 0
+M  V30 12 C 1.8361899552 0.7449376672 -0.1833573617 0
+M  V30 13 O 2.7055826217 -0.1056024547 -0.2978008375 0
+M  V30 14 N 2.0985556282 2.0980096117 -0.2103788723 0
+M  V30 15 C 0.9462185081 2.8595559439 -0.0594165129 0
+M  V30 16 C 0.8541457548 4.2416192069 0.0130593169 0
+M  V30 17 C -0.4138364988 4.8009970174 0.2019879903 0
+M  V30 18 C -1.5385742297 3.9819394311 0.3204762030 0
+M  V30 19 C -1.4320350886 2.5904758795 0.2402396758 0
+M  V30 20 C -0.1767467994 1.9955010786 0.0365897626 0
+M  V30 21 H -3.0405902213 -2.4502962478 -0.2972530249 0
+M  V30 22 H -1.7396225435 -4.8654617637 -0.0688780524 0
+M  V30 23 H 0.5174613733 -5.8811106621 0.2599870325 0
+M  V30 24 H 2.5170539011 -4.4277085339 0.4728302590 0
+M  V30 25 H 2.3124572657 -1.9728590843 0.3185104391 0
+M  V30 26 H 3.0405902213 2.4502962478 -0.2972530249 0
+M  V30 27 H 1.7396225435 4.8654617637 -0.0688780524 0
+M  V30 28 H -0.5174613733 5.8811106621 0.2599870325 0
+M  V30 29 H -2.5170539011 4.4277085339 0.4728302590 0
+M  V30 30 H -2.3124572657 1.9728590843 0.3185104391 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 2 1 2
+M  V30 2 1 2 3
+M  V30 3 1 3 4
+M  V30 4 2 4 5
+M  V30 5 1 5 6
+M  V30 6 2 6 7
+M  V30 7 1 7 8
+M  V30 8 2 8 9
+M  V30 9 1 9 10
+M  V30 10 2 10 11
+M  V30 11 1 11 12
+M  V30 12 2 12 13
+M  V30 13 1 12 14
+M  V30 14 1 14 15
+M  V30 15 2 15 16
+M  V30 16 1 16 17
+M  V30 17 2 17 18
+M  V30 18 1 18 19
+M  V30 19 2 19 20
+M  V30 20 1 10 2
+M  V30 21 1 20 11
+M  V30 22 1 9 4
+M  V30 23 1 20 15
+M  V30 24 1 3 21
+M  V30 25 1 5 22
+M  V30 26 1 6 23
+M  V30 27 1 7 24
+M  V30 28 1 8 25
+M  V30 29 1 14 26
+M  V30 30 1 16 27
+M  V30 31 1 17 28
+M  V30 32 1 18 29
+M  V30 33 1 19 30
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+isoindigo
+
+>  <CATEGORY>
+drugs and dyes
+
+>  <FORMULA>
+C16H10N2O2
+
+>  <PUBCHEM_CID>
+164610
+
+>  <SMILES>
+O=C1Nc2ccccc2/C1=C1\C(=O)Nc2ccccc21
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+C2
+
+>  <CAPTION>
+A dye: two oxindole units joined by a C=C double bond.
+
+>  <DESCRIPTION>
+Conjugated and almost planar: the two halves are twisted by about 10&deg; about the central C=C bond (C<sub>2</sub>). An electron acceptor used in organic electronics. PubChem stores an enol tautomer; this is the usual dione, built from the SMILES.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to C2; start: RDKit (MMFF) from SMILES O=C1Nc2ccccc2/C1=C1\C(=O)Nc2ccccc21
+
+>  <ENERGY>
+-875.69086192
+
+$$$$
+Sulfur hexafluoride
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 7 6 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 S 0.0000000000 0.0000000000 0.0000000000 0
+M  V30 2 F 0.0000000000 1.6008762295 0.0000000000 0
+M  V30 3 F 0.0000000000 -1.6008762295 0.0000000000 0
+M  V30 4 F -1.6008762295 0.0000000000 0.0000000000 0
+M  V30 5 F 1.6008762295 0.0000000000 0.0000000000 0
+M  V30 6 F 0.0000000000 0.0000000000 1.6008762295 0
+M  V30 7 F 0.0000000000 0.0000000000 -1.6008762295 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 2 1 1 3
+M  V30 3 1 1 4
+M  V30 4 1 1 5
+M  V30 5 1 1 6
+M  V30 6 1 1 7
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+sulfur_hexafluoride
+
+>  <CATEGORY>
+special cases
+
+>  <FORMULA>
+F6S
+
+>  <PUBCHEM_CID>
+17358
+
+>  <SMILES>
+FS(F)(F)(F)(F)F
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+Oh
+
+>  <CAPTION>
+Octahedral; a hypervalent molecule.
+
+>  <DESCRIPTION>
+Six equivalent S-F bonds. Its bonding is described without d orbitals (strongly ionic, multicentre bonds), but d polarisation functions on sulfur are needed for good geometries and energies, a clear basis-set example.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Oh; start: built from ideal Oh parameters
+
+>  <ENERGY>
+-997.09972719
+
+$$$$
+Ferrocene (eclipsed)
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 21 30 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 Fe 0.0000000000 0.0000000000 0.0000000000 0
+M  V30 2 C 1.2151051082 0.0000000000 1.6554535081 0
+M  V30 3 C 0.3754881284 1.1556336311 1.6554535081 0
+M  V30 4 C -0.9830406825 0.7142208626 1.6554535081 0
+M  V30 5 C -0.9830406825 -0.7142208626 1.6554535081 0
+M  V30 6 C 0.3754881284 -1.1556336311 1.6554535081 0
+M  V30 7 C 1.2151051082 0.0000000000 -1.6554535081 0
+M  V30 8 C 0.3754881284 1.1556336311 -1.6554535081 0
+M  V30 9 C -0.9830406825 0.7142208626 -1.6554535081 0
+M  V30 10 C -0.9830406825 -0.7142208626 -1.6554535081 0
+M  V30 11 C 0.3754881284 -1.1556336311 -1.6554535081 0
+M  V30 12 H 2.2973037654 0.0000000000 1.6476811724 0
+M  V30 13 H 0.7099059048 2.1848657160 1.6476811724 0
+M  V30 14 H -1.8585577875 1.3503212733 1.6476811724 0
+M  V30 15 H -1.8585577875 -1.3503212733 1.6476811724 0
+M  V30 16 H 0.7099059048 -2.1848657160 1.6476811724 0
+M  V30 17 H 2.2973037654 0.0000000000 -1.6476811724 0
+M  V30 18 H 0.7099059048 2.1848657160 -1.6476811724 0
+M  V30 19 H -1.8585577875 1.3503212733 -1.6476811724 0
+M  V30 20 H -1.8585577875 -1.3503212733 -1.6476811724 0
+M  V30 21 H 0.7099059048 -2.1848657160 -1.6476811724 0
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 1 1 2
+M  V30 2 1 1 3
+M  V30 3 1 1 4
+M  V30 4 1 1 5
+M  V30 5 1 1 6
+M  V30 6 1 1 7
+M  V30 7 1 1 8
+M  V30 8 1 1 9
+M  V30 9 1 1 10
+M  V30 10 1 1 11
+M  V30 11 4 2 3
+M  V30 12 4 3 4
+M  V30 13 4 4 5
+M  V30 14 4 5 6
+M  V30 15 4 6 2
+M  V30 16 4 7 8
+M  V30 17 4 8 9
+M  V30 18 4 9 10
+M  V30 19 4 10 11
+M  V30 20 4 11 7
+M  V30 21 1 2 12
+M  V30 22 1 3 13
+M  V30 23 1 4 14
+M  V30 24 1 5 15
+M  V30 25 1 6 16
+M  V30 26 1 7 17
+M  V30 27 1 8 18
+M  V30 28 1 9 19
+M  V30 29 1 10 20
+M  V30 30 1 11 21
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+ferrocene
+
+>  <CATEGORY>
+special cases
+
+>  <FORMULA>
+C10H10Fe
+
+>  <PUBCHEM_CID>
+7611
+
+>  <SMILES>
+[CH-]1C=CC=C1.[CH-]1C=CC=C1.[Fe+2]
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+D5h
+
+>  <CAPTION>
+Sandwich complex: iron between two cyclopentadienyl rings.
+
+>  <DESCRIPTION>
+An 18-electron complex; the iron d orbitals mix with the &pi; orbitals of the rings. The eclipsed form (D<sub>5h</sub>) is the gas-phase minimum, the staggered form (D<sub>5d</sub>) is close in energy. The heaviest molecule of the set.
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to D5h; start: built from ideal D5h parameters
+
+>  <ENERGY>
+-1650.68976540
+
+$$$$
+Chromium hexacarbonyl
+  Ouroboro          3D
+
+  0  0  0     0  0            999 V3000
+M  V30 BEGIN CTAB
+M  V30 COUNTS 13 12 0 0 0
+M  V30 BEGIN ATOM
+M  V30 1 Cr 0.0000000000 0.0000000000 0.0000000000 0
+M  V30 2 C 0.0000000000 1.9151921759 0.0000000000 0 CHG=-1
+M  V30 3 C 0.0000000000 -1.9151921759 0.0000000000 0 CHG=-1
+M  V30 4 C -1.9151921759 0.0000000000 0.0000000000 0 CHG=-1
+M  V30 5 C 1.9151921759 0.0000000000 0.0000000000 0 CHG=-1
+M  V30 6 C 0.0000000000 0.0000000000 1.9151921759 0 CHG=-1
+M  V30 7 C 0.0000000000 0.0000000000 -1.9151921759 0 CHG=-1
+M  V30 8 O 0.0000000000 3.0649187464 0.0000000000 0 CHG=1
+M  V30 9 O 0.0000000000 -3.0649187464 0.0000000000 0 CHG=1
+M  V30 10 O -3.0649187464 0.0000000000 0.0000000000 0 CHG=1
+M  V30 11 O 3.0649187464 0.0000000000 0.0000000000 0 CHG=1
+M  V30 12 O 0.0000000000 0.0000000000 3.0649187464 0 CHG=1
+M  V30 13 O 0.0000000000 0.0000000000 -3.0649187464 0 CHG=1
+M  V30 END ATOM
+M  V30 BEGIN BOND
+M  V30 1 9 2 1
+M  V30 2 9 3 1
+M  V30 3 9 4 1
+M  V30 4 9 5 1
+M  V30 5 9 6 1
+M  V30 6 9 7 1
+M  V30 7 3 2 8
+M  V30 8 3 3 9
+M  V30 9 3 4 10
+M  V30 10 3 5 11
+M  V30 11 3 6 12
+M  V30 12 3 7 13
+M  V30 END BOND
+M  V30 END CTAB
+M  END
+>  <NAME>
+chromium_hexacarbonyl
+
+>  <CATEGORY>
+special cases
+
+>  <FORMULA>
+C6CrO6
+
+>  <PUBCHEM_CID>
+25589
+
+>  <SMILES>
+[C-]#[O+].[C-]#[O+].[C-]#[O+].[C-]#[O+].[C-]#[O+].[C-]#[O+].[Cr]
+
+>  <CHARGE>
+0
+
+>  <SPIN>
+0
+
+>  <POINT_GROUP>
+Oh
+
+>  <CAPTION>
+Octahedral 18-electron complex: t<sub>2g</sub> occupied, e<sub>g</sub> empty.
+
+>  <DESCRIPTION>
+Six CO ligands donate &sigma; electrons to chromium and accept &pi; back-donation from its occupied t<sub>2g</sub> d orbitals, which weakens the C-O bonds (lower stretching frequency than in free CO).
+
+>  <GEOMETRY>
+B3LYP/6-31G* (PySCF 2.15.0, density fitting, geomeTRIC), symmetrised to Oh; start: built from the experimental Oh geometry
+
+>  <ENERGY>
+-1724.46691897
+
+$$$$

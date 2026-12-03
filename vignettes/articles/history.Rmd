@@ -1,0 +1,121 @@
+---
+title: "The history of Ouroboros"
+output: rmarkdown::html_document
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+<style>
+.history-figure { text-align: center; margin: 1.5em auto; }
+.history-figure img { border-radius: 4px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+.history-figure figcaption { font-size: 0.9em; color: #555; margin-top: 0.5em; }
+.history-pair { display: flex; gap: 1em; justify-content: center; flex-wrap: wrap; }
+.history-pair figure { flex: 1 1 280px; max-width: 360px; margin: 0; }
+.history-pair img { width: 100%; }
+.history-lead { font-size: 1.2em; font-style: italic; }
+</style>
+
+<p class="history-lead">Ouroboros finally makes real a dream I had almost
+25 years ago.</p>
+
+In 2002, as a chemical engineer, I kept thinking of August Kekulé's dream
+of the Ouroboros, the snake biting its own tail, which led him to see
+benzene as a ring molecule.
+
+<figure class="history-figure">
+<img src="history/kekule_dream.jpg" width="480"
+     alt="Kekulé dozing by the fire, with a ring of snakes around a benzene molecule above him">
+<figcaption>Kekulé's dream of the snake biting its tail
+(illustration generated with Google Gemini).</figcaption>
+</figure>
+
+Textbooks said that the delocalised &pi;-orbital clouds give benzene its
+unusual aromatic stability. But I could not find good pictures of what
+those orbital clouds look like. My dream was to create such a picture.
+
+At that time I got quite close. I built sp^2^ hybrid orbitals from
+"hydrogen" s and p orbitals, and used the linear combination of atomic
+orbitals (LCAO) to form the delocalised &pi; orbitals from the remaining
+p orbitals. All the coefficients were found by trial and error, but the
+molecular geometry was correct.
+
+I created the surfaces as vector graphics in MATLAB with its `isosurface`
+function and rendered them with POV-Ray. Below are the actual images
+from 2002.
+
+<div class="history-pair">
+<figure class="history-figure">
+<img src="history/sp2_2002.png" alt="Three sp2 hybrid orbitals and a p orbital of carbon, rendered as red and blue glass">
+<figcaption>sp<sup>2</sup> hybrid orbitals and free p-orbitals of carbon (2002).</figcaption>
+</figure>
+<figure class="history-figure">
+<img src="history/benz_2002.png" alt="The orbital clouds of benzene, rendered as red and blue glass">
+<figcaption>The orbital clouds of benzene (2002).</figcaption>
+</figure>
+</div>
+
+Life led to other things, but I always wanted to return to this and do
+it properly. Hence I finally created RPySCF and Ouroboros, which do
+this, and much more.
+
+```{r benzene-pi, echo = FALSE}
+library(Ouroboros)
+library(RPySCF)
+
+# Benzene in an ideal D6h geometry (C-C 1.39 A, C-H 1.09 A)
+a <- (0:5) * pi / 3
+bz <- molecule(rep(c("C", "H"), each = 6),
+               x = c(1.39 * cos(a), 2.48 * cos(a)),
+               y = c(1.39 * sin(a), 2.48 * sin(a)),
+               z = 0, title = "benzene")
+mol <- gto_M(atom = as_atom(bz), basis = "6-31g*", symmetry = TRUE, verbose = 0)
+mf <- scf_RHF(mol)
+invisible(mf$kernel())
+
+# The fully delocalised pi orbital: a2u in D6h, B1u in PySCF's subgroup D2h.
+# On the ring axis the orbital is at most 0.047, so a surface above that
+# opens a hole in the middle of each lobe: two rings above and below the plane.
+symm <- pyscf_import("symm")
+irrep <- as.vector(symm$label_orb_symm(mol, mol$irrep_name, mol$symm_orb, mf$mo_coeff))
+occupied <- which(mf$mo_occ > 0)
+pi_orbital <- occupied[irrep[occupied] == "B1u"][1]
+
+# As in the 2002 picture: the ring turned 30 degrees about its own axis,
+# then turned over so that the red lobe is on top. rotate takes turns about
+# the screen x, y and z axes (in that order); these three give that result.
+NGLVieweR_mole(mf, tilt = 57, rotate = c(176.1, -24.8, -17.5), fill = 1,
+               width = "100%", height = "480px") |>
+  addOrbital(mf, pi_orbital, isolevel = 0.055, theme = "cobalt_ruby") |>
+  NGLVieweR::stageParameters(backgroundColor = "white")
+```
+
+<figure class="history-figure">
+<figcaption>The same idea today: the fully delocalised &pi; orbital
+(a<sub>2u</sub>) of benzene from a Hartree-Fock calculation (RHF/6-31G*)
+with RPySCF, drawn by Ouroboros in the Kartio glass theme
+(`theme = "cobalt_ruby"`).</figcaption>
+</figure>
+
+How to move the picture:
+
+| Mouse or key | Action |
+|---|---|
+| left drag | rotate freely |
+| Alt (Option) + left drag | rotate about one axis only |
+| right drag | turn in the plane of the screen |
+| scroll, or Shift + left drag | zoom |
+| Ctrl + left drag | move |
+| `r` | return to the original view |
+| `i` / `k` | spin / rock (press again to stop) |
+
+The keys work after you click the picture once.
+
+<details>
+<summary>The code of this picture</summary>
+
+```{r ref.label = "benzene-pi", eval = FALSE}
+```
+
+</details>

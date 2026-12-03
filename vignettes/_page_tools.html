@@ -1,0 +1,42 @@
+<!--
+Page tools shared by the Quarto example pages in this folder (included with
+include-in-header). They make the pages work the same in a browser and in
+embedded viewers (e.g. a file viewer that shows the page inside a frame):
+
+1. In-page links (table of contents, the list at the top, cross
+   references) scroll with JavaScript instead of jumping to "#id", which
+   does not work in some embedded frames.
+2. The copy buttons of the code blocks sit at the top right of each block
+   and are labelled "Copy" ("Copied" after a click); the label replaces the
+   icon, which this vignette format does not provide.
+-->
+<style>
+/* Copy button of the code blocks, labelled with text */
+.code-copy-outer-scaffold { position: relative; }
+.code-copy-button { position: absolute; top: 0.35em; right: 0.35em;
+  padding: 0.1em 0.55em; line-height: 1.4; color: #2166ac;
+  background: #ffffff; border: 1px solid #b9c7da; border-radius: 3px;
+  cursor: pointer; opacity: 0.8; }
+.code-copy-button:hover { opacity: 1; }
+.code-copy-button > .bi::before { content: "Copy";
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  font-size: 0.75rem; vertical-align: baseline; }
+.code-copy-button-checked > .bi::before { content: "Copied"; }
+</style>
+<script>
+(function () {
+  function scrollToId(id) {
+    var el = id ? document.getElementById(id) : null;
+    if (!el) return false;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    return true;
+  }
+  // 1. in-page links
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("a[href^='#']") : null;
+    if (!a) return;
+    var id = decodeURIComponent(a.getAttribute("href").slice(1));
+    if (scrollToId(id)) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+})();
+</script>
