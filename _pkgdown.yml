@@ -2,6 +2,9 @@ url: https://akihav-utu.github.io/Ouroboros/
 template:
   bootstrap: 5
 
+news:
+  cran_dates: false
+
 reference:
 - title: Molecules
   desc: The molecule object, conversions and file formats.

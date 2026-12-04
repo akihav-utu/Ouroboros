@@ -1,0 +1,143 @@
+---
+title: "Demos"
+output: rmarkdown::html_document
+---
+
+<style>
+.demo-list { list-style: none; padding-left: 0; }
+.demo-list > li { margin: 0 0 1.4em 0; padding: 0.8em 1em; border-left: 4px solid #0E00D9;
+                  background: rgba(14, 0, 217, 0.04); border-radius: 4px; }
+.demo-list h3 { margin-top: 0; font-size: 1.15em; }
+.demo-open { font-weight: bold; }
+.demo-size { color: #666; font-size: 0.9em; }
+</style>
+
+The package comes with eight demos. Each one computes its results and builds
+an interactive gallery page: one NGL viewer at the top, and below it a picture
+of every item. Click a picture to load that item into the viewer. Then drag
+to rotate, scroll to zoom, and press **r** to reset the view.
+
+The pages below were rendered from the demos when this site was built. They are
+standalone HTML files that open in a new tab. Some are large (up to about
+20 MB), so they can take a few seconds to load. To run a demo yourself, use the
+call shown under it. In an interactive R session the page opens in the browser,
+and it is written to R's temporary directory (`tempdir()`). Demos marked
+**RPySCF** need [RPySCF](https://github.com/akihav-utu/RPySCF) and PySCF. The
+others run on Ouroboros alone. `demo(package = "Ouroboros")` lists the demos.
+
+<ul class="demo-list">
+
+<li>
+### Atomic and hybrid orbitals
+
+Hydrogen-like orbitals from 1s to 3d and from 4f to 5g, evaluated analytically
+on a grid, with surfaces that enclose 90 % of the probability. The hybrid sets
+from sp to sp³d², and sd³, appear both as a single hybrid and as the whole set
+with its polyhedron. No PySCF needed.
+
+`demo("atomic_orbitals", package = "Ouroboros")`
+
+<a class="demo-open" href="../demos/hydrogen_orbitals_spd.html" target="_blank">s, p and d orbitals</a>
+<span class="demo-size">(10 MB)</span> ·
+<a class="demo-open" href="../demos/hydrogen_orbitals_fg.html" target="_blank">f and g orbitals</a>
+<span class="demo-size">(12 MB)</span> ·
+<a class="demo-open" href="../demos/hybrid_orbitals.html" target="_blank">hybrid orbitals</a>
+<span class="demo-size">(20 MB)</span>
+</li>
+
+<li>
+### Benzene π orbitals (RPySCF)
+
+The π orbitals of benzene with exact D6h symmetry (RHF/6-31G\*). PySCF
+works in the subgroup D2h and returns symmetry-adapted orbitals. The last
+picture is the density of the degenerate HOMO pair, which has the full
+sixfold symmetry.
+
+`demo("benzene_orbitals", package = "Ouroboros")`
+
+<a class="demo-open" href="../demos/benzene_orbitals.html" target="_blank">Open the demo</a>
+<span class="demo-size">(5 MB)</span>
+</li>
+
+<li>
+### Vibrations of benzene (RPySCF)
+
+All 30 normal modes of benzene (RHF/6-31G\*) as animations with displacement
+arrows, each with its symmetry species, infrared intensity and Raman activity,
+together with the IR and Raman spectra.
+
+`demo("benzene_modes", package = "Ouroboros")`
+
+<a class="demo-open" href="../demos/benzene_modes.html" target="_blank">Open the demo</a>
+<span class="demo-size">(6 MB)</span> ·
+<a href="../demos/benzene_spectra.png" target="_blank">spectra (PNG)</a> ·
+<a href="../demos/benzene_modes.csv" target="_blank">mode table (CSV)</a>
+</li>
+
+<li>
+### Water orbitals (RPySCF)
+
+The orbitals of water from HOMO−3 to LUMO+1 (RHF/6-31G\*) as a gallery.
+
+`demo("water_orbital_gallery", package = "Ouroboros")`
+
+<a class="demo-open" href="../demos/water_orbital_gallery.html" target="_blank">Open the demo</a>
+<span class="demo-size">(6 MB)</span>
+</li>
+
+<li>
+### Orbital surface themes (RPySCF)
+
+Every surface theme of `surface_themes()` (the colours and materials of the two
+signs of an orbital) on the HOMO and LUMO of formaldehyde (RHF/6-31G\*). The
+themes include the Kartio glass theme `cobalt_ruby`.
+
+`demo("orbital_themes", package = "Ouroboros")`
+
+<a class="demo-open" href="../demos/orbital_themes.html" target="_blank">Open the demo</a>
+<span class="demo-size">(16 MB)</span>
+</li>
+
+<li>
+### Colour scales (RPySCF)
+
+The colour scales of `color_scale()` on the electrostatic potential of water
+(B3LYP/aug-cc-pVDZ) on the 0.002 e/Bohr³ density surface.
+
+`demo("color_scales", package = "Ouroboros")`
+
+<a class="demo-open" href="../demos/color_scales.html" target="_blank">Open the demo</a>
+<span class="demo-size">(8 MB)</span>
+</li>
+
+<li>
+### Viewer controls (RPySCF)
+
+The viewer controls: rotation locked to an axis, rotation in the screen plane
+and view reset. Shown on formaldehyde and its HOMO (RHF/6-31G\*).
+
+`demo("controls", package = "Ouroboros")`
+
+<a class="demo-open" href="../demos/viewer_controls.html" target="_blank">Open the demo</a>
+<span class="demo-size">(2 MB)</span>
+</li>
+
+<li>
+### Crystal structures
+
+Crystals from the Crystallography Open Database: molecular and ionic crystals,
+networks, a metal and doped semiconductors. Each comes with its cohesive or
+lattice energy from periodic DFT. The CIF files are bundled with the
+package, so no network is needed.
+
+`demo("crystals", package = "Ouroboros")`
+
+<a class="demo-open" href="../demos/crystals.html" target="_blank">Open the demo</a>
+<span class="demo-size">(2 MB)</span>
+</li>
+
+</ul>
+
+The pages on this site are made with `tools/build_demo_pages.R` of the source
+repository. It runs each demo in its own R session and copies the pages to
+`docs/demos/`.
