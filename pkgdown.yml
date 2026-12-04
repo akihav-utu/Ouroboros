@@ -1,0 +1,16 @@
+pandoc: '3.10'
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  basis_sets: basis_sets.html
+  dft: dft.html
+  getting-started: getting-started.html
+  hartree_fock: hartree_fock.html
+  articles/history: history.html
+  periodic: periodic.html
+  post_hartree_fock: post_hartree_fock.html
+  proteins: proteins.html
+last_built: 2026-12-03T20:21Z
+urls:
+  reference: https://akihav-utu.github.io/Ouroboros/reference
+  article: https://akihav-utu.github.io/Ouroboros/articles
