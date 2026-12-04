@@ -5,7 +5,7 @@
 ![Three themes of Ouroboros, drawn by the package: the delocalised pi
 orbital of benzene, biotin in the streptavidin pocket coloured by its
 electrostatic potential, and
-graphite](reference/figures/news-banner.png)
+graphite](https://raw.githubusercontent.com/akihav-utu/Ouroboros/v0.1.0/man/figures/news-banner.png)
 
 Three themes of Ouroboros, drawn by the package: the delocalised pi
 orbital of benzene, biotin in the streptavidin pocket coloured by its
